@@ -1,0 +1,90 @@
+\documentclass{article}
+\usepackage[preprint,nonatbib]{neurips_2025}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,booktabs,graphicx,microtype,wrapfig}
+\usepackage[hidelinks]{hyperref}
+\usepackage[font=small,skip=3pt]{caption}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt}
+\renewcommand{\paragraph}[1]{\textbf{#1}\quad}
+\makeatletter\renewcommand{\@noticestring}{Microscopy Hackathon 3, challenge 1.9. Code and weights: \url{https://github.com/MarkKon/omnimic}.}\makeatother
+
+\title{OmniMic: Reading Defocus, Astigmatism and\\Crystal Type with One Question}
+\author{%
+  Jasper De Landsheere \qquad Leonard Galustian \qquad Konstantin Mark \\
+  Heid Lab, TU Wien, Vienna, Austria
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Before a TEM image can be trusted, we must know how the lens was set. Challenge~1.9 asks for defocus and astigmatism from one image, and for the crystal and its lattice constant from a diffraction pattern. The usual way is to fit rings in the spectrum of the image. We show the image to OmniMic, one 27.5-million-parameter model trained from scratch on 13 microscopy tasks, and ask. On 1,000 simulated validation images it scores 98.7 of 100 with the scoring formula of the challenge, against 96.8 for our classical ring fit. The same weights name the crystal in 1,000 of 1,000 diffraction patterns, but only three crystals are possible. We answered all 92 public cases. They are not officially scored.
+\end{abstract}
+
+\section{What defocus and astigmatism do to an image}
+A lens does not pass all detail equally. Away from focus, detail of certain sizes disappears and other detail turns from dark to bright. At a defocus of $C_1=-33$\,nm the first lost detail is 3.4\,\AA\ in size, at $-95$\,nm it is 4.4\,\AA. By eye the images look alike, but their spectra show a dark ring at every lost size (Figure~\ref{fig:rings}). With astigmatism $A_1$, the focus depends on the direction, and the rings become oval or break open.
+
+\begin{figure}[h]
+\centering
+\includegraphics{figures/rings.pdf}
+\caption{Four public test images of gold (middle 10\,nm) and their spectra, with the defocus $C_1$ and astigmatism $A_1$ read by OmniMic. The green rings, drawn on the right half only, are calculated from these values and fall on the dark rings. Low dose: 50 counts per pixel. The other three images have no noise.}
+\label{fig:rings}
+\end{figure}
+
+\section{Method}
+The image, a description (200\,kV, pixel size, dose) and the questions become tokens of one transformer~\cite{vaswani}. A token head answers with numbers or classes. The model gets no spectrum and no lens formula. We ask about each image in its eight rotations and mirror images and average the answers. Astigmatism is read as $(A_1\cos2\varphi,\,A_1\sin2\varphi)$, so its direction never jumps. For diffraction, the model also gets the camera length and chooses between gold, silicon and SrTiO$_3$. We then \emph{look up} the lattice constant of that crystal (4.078, 5.431 or 3.905\,\AA). A laptop answers all 92 cases in under half a minute.
+
+Our classical baseline searches for the rings that match the spectrum best, as CTFFIND4 does~\cite{ctffind}. It is our own implementation. We measured its constant focus error of 1.7\,nm on training images and removed it. Without this correction it scores 85.6.
+
+\section{Results}
+\begin{figure}[h]
+\begin{minipage}[c]{0.49\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/scores.pdf}
+\captionof{figure}{OmniMic on 1,000 validation images, one dot each. The lowest score is 69.}
+\label{fig:scores}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.47\linewidth}
+\centering\small
+\captionof{table}{Score by dose, 1,000 simulated images.}
+\label{tab:dose}
+\begin{tabular}{lcc}
+\toprule
+Counts per pixel & OmniMic & Ring fit \\
+\midrule
+50 & \textbf{98.5} & 96.5 \\
+200 & \textbf{98.6} & 96.2 \\
+1000 & \textbf{98.7} & 96.9 \\
+No noise & \textbf{98.9} & 97.0 \\
+\midrule
+All & \textbf{98.7} & 96.8 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{figure}
+
+\paragraph{Precision.} The mean error is 0.17\,nm for defocus and 0.18\,nm for astigmatism. A focus error of 0.17\,nm changes the phase of 2\,\AA\ detail by 0.03\,rad. Contrast flips at $\pi$, so this is small.
+
+\paragraph{Dose.} Few electrons protect the specimen, but their noise hides the rings. At 50 counts per pixel OmniMic loses only 0.4 points against no noise (Table~\ref{tab:dose}). If each count is one electron, this is about 63 electrons per \AA$^2$. We did not test lower doses.
+
+\paragraph{The 92 public cases.} We trained on negative defocus only, so we wrote a second, independent ring fit that tries both signs. All 60 images match negative defocus clearly better (match of at least 0.57, against at most 0.37 for positive). Its focus values differ from ours by at most 2.7\,nm.
+
+\paragraph{The same weights answer other questions.} OmniMic also aligns a simulated microscope~\cite{temview} (98.8 points in challenge~3.8, public baseline 46.9) and finds defects in real WSe$_2$ images~\cite{emseek} with an F1 of 0.950 without WSe$_2$ training labels.
+
+\section{Limitations}
+Below 3\,nm of astigmatism the score drops to 94.1 (58 images), because almost round rings hide their direction (Figure~\ref{fig:scores}). All images show simulated gold at 200\,kV with one pixel size and one spherical aberration. Positive defocus was never trained or tested. The diffraction test is easy: the simulator repeats a few basic patterns with other scales and noise. A strained or unknown crystal would get a wrong lattice constant. Nothing here was tested on a real microscope.
+
+\medskip\noindent{\small\textbf{Acknowledgements and disclosure.}\quad Simulator and scoring formula are from TEM-view by Roberto dos Reis (noncommercial licence). All code and training for this entry was written during the hackathon, from 15~December 2026. We used AI assistants for code and text.\par}
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}\setlength{\parskip}{1pt}
+\bibitem{vaswani} A.~Vaswani et al. Attention is all you need. arXiv:1706.03762, 2017.
+\bibitem{ctffind} A.~Rohou and N.~Grigorieff. CTFFIND4: Fast and accurate defocus estimation from electron micrographs. \emph{J.~Struct.~Biol.}~192:216--221, 2015.
+\bibitem{temview} R.~dos Reis. TEM-view, an electron microscope simulator. \url{https://github.com/Advanced-EM/TEM-view}, 2026.
+\bibitem{emseek} EMSeek dataset. \url{https://huggingface.co/datasets/gary23ai/EMSeek}.
+\end{thebibliography}
+}
+\end{document}

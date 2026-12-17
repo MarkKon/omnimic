@@ -8,6 +8,8 @@ One 27.5-million-parameter model reads microscope images, restores missing detai
 | A crystal or a bacterial cell | Defect locations, a lattice measurement or a membrane outline |
 | Three Ronchigrams | Ten lens errors to guide a simulated probe correction |
 
+**Submissions:** [3.8 Autonomous alignment](challenges/3.8/) ([video](https://youtu.be/0Sv7bsCgRzo), [report](report/report.pdf)) · [1.9 TEM and diffraction analysis](challenges/1.9/) ([report](challenges/1.9/report/report.pdf))
+
 ## Quick start
 
 Use Git, [uv](https://docs.astral.sh/uv/) (tested with 0.11.28) and Python 3.12 or newer (uv can supply Python 3.13).

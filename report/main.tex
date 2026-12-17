@@ -1,0 +1,99 @@
+\documentclass{article}
+\usepackage[preprint,nonatbib]{neurips_2025}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,booktabs,graphicx,microtype,wrapfig}
+\usepackage[hidelinks]{hyperref}
+\usepackage[font=small,skip=3pt]{caption}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt}
+\renewcommand{\paragraph}[1]{\textbf{#1}\quad}
+\makeatletter\renewcommand{\@noticestring}{Microscopy Hackathon 3, challenge 3.8. Code and weights: \url{https://github.com/MarkKon/omnimic}.}\makeatother
+
+\title{OmniMic: One Model for Microscopy\\Aligns an Electron Microscope}
+\author{%
+  Jasper De Landsheere \qquad Leonard Galustian \qquad Konstantin Mark \\
+  Heid Lab, TU Wien, Vienna, Austria
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The lenses of an electron microscope drift, and the image blurs. Challenge~3.8 asks for code that finds and corrects the hidden lens errors of a simulated microscope from few images. We use OmniMic, one 27.5-million-parameter model trained from scratch on 13 microscopy tasks. It reads ten lens errors from three Ronchigrams, and a Kalman filter turns these readings into lens corrections. On 50 new starts per task, the official scoring program gives 98.8 of 100 points, against 46.9 for the public baseline. All 50 STEM probes were aligned with 9.7 images on average, of 150 allowed. The method does not yet transfer to other carbon films or to noisy images.
+\end{abstract}
+
+\section{Method}
+\paragraph{One model, one question.} Images, a short description (type of microscope, pixel size, voltage, dose) and a question become tokens of one transformer~\cite{vaswani}. A question is a sum of shared words, such as \emph{coma + x + probe} or \emph{region + defect}. A token head answers with numbers and classes, and a flow head draws maps. Other work combines several STEM tasks in one model~\cite{unistem}; we also cover other kinds of microscopes.
+
+\paragraph{What has to become small.} The ten errors (defocus, two- to fourfold astigmatism, coma and spherical aberration) delay parts of the electron wave by a phase $\chi(\theta)$. We call its largest value over the central 30\,mrad of the lens, $E=\frac{4}{\pi}\max_{|\theta|\le 30\,\mathrm{mrad}}|\chi(\theta)|$, the phase error. At $E\le 1$, an eighth of a wavelength, the challenge gives full points.
+
+\paragraph{Alignment loop (STEM).} We take Ronchigrams at focus offsets of 0, $+30$ and $-30$\,nm and ask the model ten questions. Each reading $y$ has a small constant offset $b$ and a variance $r$, both measured once on seeds 1--50 and then frozen. A Kalman filter with state variance $p$ estimates each error $\hat x$, and we correct all ten lens controls by $-\hat x$:
+\begin{equation}
+\hat x = k\,(y-b),\qquad k=\frac{p}{p+r},\qquad p\leftarrow(1-k)\,p+(0.03\,\hat x)^2 .
+\end{equation}
+The last term allows for controls that move by a slightly wrong amount. If a reading contradicts the past ($\chi^2$ test), $p$ is increased. We stop when the expected $E$ is below 0.8, or after six rounds.
+
+\paragraph{TEM.} Here only focus and astigmatism are wrong. The model was trained on one side of focus only, so the public two-point fit of TEM-view~\cite{temview} first finds the direction. OmniMic then corrects focus and astigmatism twice.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/alignment.pdf}
+\caption{(a)~One alignment (seed 101). The model sees only the Ronchigrams, recorded on a thin carbon film. The graphene images, 4\,nm wide, show what the microscope can resolve. All images are simulated. (b)~Phase error in all 50 STEM runs on seeds 101--150. Blue: the run in (a).}
+\label{fig:alignment}
+\end{figure}
+
+\section{Results}
+\paragraph{Official scoring program.} We ran it once, on our own seeds 151--200 (Table~\ref{tab:official}). The organisers will use secret seeds. A STEM run takes about two seconds on a laptop.
+
+\begin{table}[h]
+\centering\small
+\caption{Official scoring program, 50 simulated starts per task. The public baseline does not attempt STEM.}
+\label{tab:official}
+\begin{tabular}{lccccc}
+\toprule
+& TEM score & TEM images & STEM score & STEM images & Overall \\
+\midrule
+Public baseline & 93.8 & 8.6 & 0 & -- & 46.9 \\
+OmniMic (ours) & \textbf{97.5} & \textbf{4.6} & \textbf{100} & 9.7 & \textbf{98.8} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What each step adds.} Before that run, we tested the frozen STEM method on seeds 101--150 (Figure~\ref{fig:alignment}b, Table~\ref{tab:ablation}). The mean phase error fell from 230 to 7.7 after three images and to 0.5 at the end. The model alone already scores 96, but its constant offset keeps it just above $E=1$. Calibration removes this offset. Combining readings matters when the lens controls are about 10\% wrong.
+
+\begin{table}[h]
+\centering\small
+\caption{STEM ablation on 50 starts (seeds 101--150). ``$E\le1$'' counts the runs that end at full quality.}
+\label{tab:ablation}
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{Exact controls} & \multicolumn{2}{c}{Controls 10\% off} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+& Score & $E\le1$ & Score & $E\le1$ \\
+\midrule
+Model alone, 2 rounds & 96.3 & 12/50 & 60.3 & 3/50 \\
+Model alone, 3 rounds & 95.8 & 0/50 & 94.6 & 1/50 \\
++ calibration, 3 rounds & \textbf{100.0} & 47/50 & 97.8 & 25/50 \\
++ combining and stopping (ours) & \textbf{100.0} & \textbf{49/50} & \textbf{99.9} & \textbf{45/50} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The same weights answer other questions.} OmniMic finds defects in real WSe$_2$ images~\cite{emseek} with an F1 of 0.950 without WSe$_2$ training labels (filter fitted on labels: 0.891). It outlines real bacteria with an IoU of 0.895, and locates atomic columns in simulated In$_2$Se$_3$ to 1.5\,pm (Atomap: 6.4\,pm).
+
+\section{Limitations}
+The simulator always shows the same carbon film without noise, and we trained on that film. On another film the STEM score drops to 9, because the offset $b$ is different there. With realistic noise (30 electrons per pixel) it is 0. Both tests used 16 runs. Averaging over eight films reduced the offset from 4.1 to 1.3 units of $E$ in single readings, but we have not tested this in a full alignment. Training on many films with realistic noise is the next step. Nothing here ran on a real microscope.
+
+\medskip\noindent{\small\textbf{Acknowledgements and disclosure.}\quad Simulator, scoring program and baseline are from TEM-view by Roberto dos Reis (noncommercial licence). All code and training for this entry was written during the hackathon, from 15~December 2026. We used AI assistants for code and text.\par}
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}\setlength{\parskip}{1pt}
+\bibitem{vaswani} A.~Vaswani et al. Attention is all you need. arXiv:1706.03762, 2017.
+\bibitem{unistem} L.~Kong et al. UniSTEM: A unified multimodal model for electron-microscopy understanding and generation. arXiv:2611.40639.
+\bibitem{temview} R.~dos Reis. TEM-view, an electron microscope simulator. \url{https://github.com/Advanced-EM/TEM-view}, 2026.
+\bibitem{emseek} EMSeek dataset. \url{https://huggingface.co/datasets/gary23ai/EMSeek}.
+\end{thebibliography}
+}
+\end{document}

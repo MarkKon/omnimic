@@ -33,6 +33,8 @@ The synthetic crystal generator, lattice redraws, Kikuchi simulations, masks and
 
 [Demo credits](demo/README.md), [film tile provenance](film/assets/wall/sources.json) and [team slide credits](film/assets/team/SOURCES.md) identify individual assets. The Vienna photograph by Böhringer is CC BY-SA 3.0 AT. Licence not stated for the TU Wien signet and team portraits.
 
+The [NeurIPS 2025 LaTeX style](https://neurips.cc/Conferences/2025/PaperInformation/StyleFiles) formats the reports. They are not NeurIPS papers.
+
 ## Software
 
 Direct dependencies are listed in [pyproject.toml](pyproject.toml). The [lockfile](uv.lock) records resolved packages. The following are upstream package licences, including multi-licence metadata where applicable. Bundled libraries may have additional notices.
@@ -49,5 +51,4 @@ Direct dependencies are listed in [pyproject.toml](pyproject.toml). The [lockfil
 | [MCP Python SDK](https://pypi.org/project/mcp/) and [Pydantic](https://pypi.org/project/pydantic/) | MIT | Tool interface and validation |
 | [Starlette](https://pypi.org/project/starlette/) and [Uvicorn](https://pypi.org/project/uvicorn/) | BSD-3-Clause | Local HTTP interface |
 | [Node.js](https://nodejs.org/en/about/previous-releases) | [MIT with bundled notices](https://github.com/nodejs/node/blob/main/LICENSE) | JavaScript runtime for TEM-view |
-| [ReportLab](https://pypi.org/project/reportlab/) | BSD | PDF generation |
 | [Hatchling](https://pypi.org/project/hatchling/), [pytest](https://pypi.org/project/pytest/), [Ruff](https://pypi.org/project/ruff/) | MIT | Packaging, tests and linting |

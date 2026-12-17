@@ -1,0 +1,30 @@
+{
+ "method": "2-D CTF grid fit (CTFFIND-style)",
+ "angle_convention": "phi",
+ "raw": {
+  "score": 85.59633058006622,
+  "df_mae_nm": 1.7588001489639282,
+  "df_bias_nm": -1.7588001489639282,
+  "astig_mae_nm": 0.3307560980319977,
+  "angle_mae_deg_astig_gt5": 0.39648693799972534,
+  "n": 1000,
+  "score_dose_noisefree": 85.98629006896473,
+  "score_dose_50": 85.34719031658757,
+  "score_dose_200": 84.87773398993971,
+  "score_dose_1000": 85.78414845587433
+ },
+ "bias_corrected": {
+  "df_bias_from_train_nm": -1.7000007629394531,
+  "score": 96.75169478523118,
+  "df_mae_nm": 0.20160043239593506,
+  "df_bias_nm": -0.058801956474781036,
+  "astig_mae_nm": 0.3307560980319977,
+  "angle_mae_deg_astig_gt5": 0.39648693799972534,
+  "n": 1000,
+  "score_dose_noisefree": 97.04312394484623,
+  "score_dose_50": 96.51261295956216,
+  "score_dose_200": 96.21164783480089,
+  "score_dose_1000": 96.94796524210047
+ },
+ "seconds": 17.062193155288696
+}
