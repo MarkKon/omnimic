@@ -1,0 +1,201 @@
+task,seed,score,success,used,seconds,error,controller
+tem-focus-stig,51,98,True,4,3.1,,OmniMic
+tem-focus-stig,52,98,True,4,2.9,,OmniMic
+tem-focus-stig,53,98,True,4,2.9,,OmniMic
+tem-focus-stig,54,98,True,4,2.9,,OmniMic
+tem-focus-stig,55,97,True,4,2.9,,OmniMic
+tem-focus-stig,56,97,True,4,2.9,,OmniMic
+tem-focus-stig,57,97,True,6,3.4,,OmniMic
+tem-focus-stig,58,98,True,6,3.4,,OmniMic
+tem-focus-stig,59,97,True,4,3.0,,OmniMic
+tem-focus-stig,60,98,True,4,2.8,,OmniMic
+tem-focus-stig,61,97,True,6,3.6,,OmniMic
+tem-focus-stig,62,97,True,6,3.5,,OmniMic
+tem-focus-stig,63,98,True,4,2.9,,OmniMic
+tem-focus-stig,64,97,True,4,3.0,,OmniMic
+tem-focus-stig,65,97,True,4,3.1,,OmniMic
+tem-focus-stig,66,97,True,4,2.9,,OmniMic
+tem-focus-stig,67,98,True,4,3.4,,OmniMic
+tem-focus-stig,68,97,True,4,3.0,,OmniMic
+tem-focus-stig,69,97,True,6,4.1,,OmniMic
+tem-focus-stig,70,98,True,6,3.6,,OmniMic
+tem-focus-stig,71,98,True,8,4.1,,OmniMic
+tem-focus-stig,72,98,True,4,3.3,,OmniMic
+tem-focus-stig,73,98,True,6,3.5,,OmniMic
+tem-focus-stig,74,98,True,4,2.9,,OmniMic
+tem-focus-stig,75,98,True,4,2.9,,OmniMic
+tem-focus-stig,76,98,True,6,3.5,,OmniMic
+tem-focus-stig,77,97,True,4,3.0,,OmniMic
+tem-focus-stig,78,97,True,4,2.9,,OmniMic
+tem-focus-stig,79,97,True,4,3.0,,OmniMic
+tem-focus-stig,80,97,True,6,3.9,,OmniMic
+tem-focus-stig,81,97,True,4,2.8,,OmniMic
+tem-focus-stig,82,98,True,6,3.5,,OmniMic
+tem-focus-stig,83,97,True,6,3.5,,OmniMic
+tem-focus-stig,84,97,True,4,2.9,,OmniMic
+tem-focus-stig,85,98,True,6,3.4,,OmniMic
+tem-focus-stig,86,97,True,4,3.0,,OmniMic
+tem-focus-stig,87,97,True,4,3.3,,OmniMic
+tem-focus-stig,88,98,True,4,2.9,,OmniMic
+tem-focus-stig,89,98,True,4,2.9,,OmniMic
+tem-focus-stig,90,97,True,4,3.0,,OmniMic
+tem-focus-stig,91,97,True,6,3.5,,OmniMic
+tem-focus-stig,92,98,True,4,2.9,,OmniMic
+tem-focus-stig,93,98,True,4,2.9,,OmniMic
+tem-focus-stig,94,98,True,4,2.9,,OmniMic
+tem-focus-stig,95,98,True,6,3.7,,OmniMic
+tem-focus-stig,96,98,True,4,3.0,,OmniMic
+tem-focus-stig,97,97,True,4,2.9,,OmniMic
+tem-focus-stig,98,98,True,4,3.0,,OmniMic
+tem-focus-stig,99,97,True,4,2.9,,OmniMic
+tem-focus-stig,100,97,True,4,2.9,,OmniMic
+corrector-ronch,51,99,True,6,2.0,,OmniMic
+corrector-ronch,52,100,True,6,2.0,,OmniMic
+corrector-ronch,53,99,True,6,2.0,,OmniMic
+corrector-ronch,54,97,True,6,2.0,,OmniMic
+corrector-ronch,55,96,True,6,2.0,,OmniMic
+corrector-ronch,56,97,True,6,2.0,,OmniMic
+corrector-ronch,57,99,True,6,2.0,,OmniMic
+corrector-ronch,58,96,True,6,2.0,,OmniMic
+corrector-ronch,59,98,True,6,2.0,,OmniMic
+corrector-ronch,60,96,True,6,2.0,,OmniMic
+corrector-ronch,61,100,True,6,2.0,,OmniMic
+corrector-ronch,62,93,True,6,2.0,,OmniMic
+corrector-ronch,63,98,True,6,2.0,,OmniMic
+corrector-ronch,64,100,True,6,2.0,,OmniMic
+corrector-ronch,65,100,True,6,2.0,,OmniMic
+corrector-ronch,66,99,True,6,2.0,,OmniMic
+corrector-ronch,67,97,True,6,2.0,,OmniMic
+corrector-ronch,68,100,True,6,2.0,,OmniMic
+corrector-ronch,69,98,True,6,2.0,,OmniMic
+corrector-ronch,70,89,True,6,2.0,,OmniMic
+corrector-ronch,71,92,True,6,2.1,,OmniMic
+corrector-ronch,72,100,True,6,2.0,,OmniMic
+corrector-ronch,73,97,True,6,2.0,,OmniMic
+corrector-ronch,74,93,True,6,2.0,,OmniMic
+corrector-ronch,75,100,True,6,2.0,,OmniMic
+corrector-ronch,76,100,True,6,2.0,,OmniMic
+corrector-ronch,77,100,True,6,2.0,,OmniMic
+corrector-ronch,78,82,True,6,2.0,,OmniMic
+corrector-ronch,79,100,True,6,2.0,,OmniMic
+corrector-ronch,80,100,True,6,2.0,,OmniMic
+corrector-ronch,81,100,True,6,2.0,,OmniMic
+corrector-ronch,82,91,True,6,2.0,,OmniMic
+corrector-ronch,83,100,True,6,2.0,,OmniMic
+corrector-ronch,84,87,True,6,2.0,,OmniMic
+corrector-ronch,85,98,True,6,2.0,,OmniMic
+corrector-ronch,86,100,True,6,2.0,,OmniMic
+corrector-ronch,87,100,True,6,2.0,,OmniMic
+corrector-ronch,88,99,True,6,2.0,,OmniMic
+corrector-ronch,89,97,True,6,2.0,,OmniMic
+corrector-ronch,90,100,True,6,2.0,,OmniMic
+corrector-ronch,91,100,True,6,2.0,,OmniMic
+corrector-ronch,92,97,True,6,2.0,,OmniMic
+corrector-ronch,93,100,True,6,2.0,,OmniMic
+corrector-ronch,94,100,True,6,2.0,,OmniMic
+corrector-ronch,95,83,True,6,2.0,,OmniMic
+corrector-ronch,96,100,True,6,2.0,,OmniMic
+corrector-ronch,97,98,True,6,2.0,,OmniMic
+corrector-ronch,98,89,True,6,2.1,,OmniMic
+corrector-ronch,99,98,True,6,2.1,,OmniMic
+corrector-ronch,100,100,True,6,2.0,,OmniMic
+tem-focus-stig,51,93,True,8,2.2,,Public baseline
+tem-focus-stig,52,93,True,8,2.3,,Public baseline
+tem-focus-stig,53,93,True,8,1.9,,Public baseline
+tem-focus-stig,54,93,True,8,2.0,,Public baseline
+tem-focus-stig,55,94,True,8,1.8,,Public baseline
+tem-focus-stig,56,93,True,8,2.0,,Public baseline
+tem-focus-stig,57,93,True,10,2.4,,Public baseline
+tem-focus-stig,58,94,True,10,2.2,,Public baseline
+tem-focus-stig,59,94,True,8,2.0,,Public baseline
+tem-focus-stig,60,93,True,8,2.0,,Public baseline
+tem-focus-stig,61,93,True,10,2.5,,Public baseline
+tem-focus-stig,62,93,True,10,2.6,,Public baseline
+tem-focus-stig,63,93,True,8,2.0,,Public baseline
+tem-focus-stig,64,94,True,8,1.9,,Public baseline
+tem-focus-stig,65,94,True,8,2.0,,Public baseline
+tem-focus-stig,66,94,True,8,2.2,,Public baseline
+tem-focus-stig,67,94,True,8,2.7,,Public baseline
+tem-focus-stig,68,94,True,8,2.0,,Public baseline
+tem-focus-stig,69,94,True,10,2.5,,Public baseline
+tem-focus-stig,70,93,True,10,2.8,,Public baseline
+tem-focus-stig,71,94,True,12,3.0,,Public baseline
+tem-focus-stig,72,93,True,8,2.5,,Public baseline
+tem-focus-stig,73,94,True,10,2.6,,Public baseline
+tem-focus-stig,74,94,True,8,1.9,,Public baseline
+tem-focus-stig,75,94,True,8,2.0,,Public baseline
+tem-focus-stig,76,94,True,10,2.4,,Public baseline
+tem-focus-stig,77,94,True,8,2.0,,Public baseline
+tem-focus-stig,78,94,True,8,2.0,,Public baseline
+tem-focus-stig,79,94,True,8,2.0,,Public baseline
+tem-focus-stig,80,93,True,10,3.0,,Public baseline
+tem-focus-stig,81,94,True,8,1.9,,Public baseline
+tem-focus-stig,82,94,True,10,2.4,,Public baseline
+tem-focus-stig,83,94,True,10,2.5,,Public baseline
+tem-focus-stig,84,94,True,8,1.8,,Public baseline
+tem-focus-stig,85,94,True,10,2.5,,Public baseline
+tem-focus-stig,86,93,True,8,2.2,,Public baseline
+tem-focus-stig,87,94,True,8,2.4,,Public baseline
+tem-focus-stig,88,94,True,8,2.0,,Public baseline
+tem-focus-stig,89,94,True,8,2.1,,Public baseline
+tem-focus-stig,90,94,True,8,2.5,,Public baseline
+tem-focus-stig,91,94,True,10,2.5,,Public baseline
+tem-focus-stig,92,93,True,8,1.9,,Public baseline
+tem-focus-stig,93,94,True,8,2.0,,Public baseline
+tem-focus-stig,94,94,True,8,2.0,,Public baseline
+tem-focus-stig,95,93,True,10,2.6,,Public baseline
+tem-focus-stig,96,93,True,8,2.0,,Public baseline
+tem-focus-stig,97,94,True,8,1.9,,Public baseline
+tem-focus-stig,98,94,True,8,2.2,,Public baseline
+tem-focus-stig,99,94,True,8,2.0,,Public baseline
+tem-focus-stig,100,94,True,8,1.9,,Public baseline
+corrector-ronch,51,0,False,0,0.2,,Public baseline
+corrector-ronch,52,0,False,0,0.1,,Public baseline
+corrector-ronch,53,0,False,0,0.1,,Public baseline
+corrector-ronch,54,0,False,0,0.1,,Public baseline
+corrector-ronch,55,0,False,0,0.1,,Public baseline
+corrector-ronch,56,0,False,0,0.1,,Public baseline
+corrector-ronch,57,0,False,0,0.1,,Public baseline
+corrector-ronch,58,0,False,0,0.1,,Public baseline
+corrector-ronch,59,0,False,0,0.1,,Public baseline
+corrector-ronch,60,0,False,0,0.1,,Public baseline
+corrector-ronch,61,0,False,0,0.1,,Public baseline
+corrector-ronch,62,0,False,0,0.1,,Public baseline
+corrector-ronch,63,0,False,0,0.1,,Public baseline
+corrector-ronch,64,0,False,0,0.1,,Public baseline
+corrector-ronch,65,0,False,0,0.1,,Public baseline
+corrector-ronch,66,0,False,0,0.1,,Public baseline
+corrector-ronch,67,0,False,0,0.1,,Public baseline
+corrector-ronch,68,0,False,0,0.1,,Public baseline
+corrector-ronch,69,0,False,0,0.1,,Public baseline
+corrector-ronch,70,0,False,0,0.1,,Public baseline
+corrector-ronch,71,0,False,0,0.1,,Public baseline
+corrector-ronch,72,0,False,0,0.1,,Public baseline
+corrector-ronch,73,0,False,0,0.1,,Public baseline
+corrector-ronch,74,0,False,0,0.1,,Public baseline
+corrector-ronch,75,0,False,0,0.1,,Public baseline
+corrector-ronch,76,0,False,0,0.1,,Public baseline
+corrector-ronch,77,0,False,0,0.1,,Public baseline
+corrector-ronch,78,0,False,0,0.1,,Public baseline
+corrector-ronch,79,0,False,0,0.1,,Public baseline
+corrector-ronch,80,0,False,0,0.1,,Public baseline
+corrector-ronch,81,0,False,0,0.1,,Public baseline
+corrector-ronch,82,0,False,0,0.1,,Public baseline
+corrector-ronch,83,0,False,0,0.1,,Public baseline
+corrector-ronch,84,0,False,0,0.1,,Public baseline
+corrector-ronch,85,0,False,0,0.1,,Public baseline
+corrector-ronch,86,0,False,0,0.1,,Public baseline
+corrector-ronch,87,0,False,0,0.1,,Public baseline
+corrector-ronch,88,0,False,0,0.1,,Public baseline
+corrector-ronch,89,0,False,0,0.1,,Public baseline
+corrector-ronch,90,0,False,0,0.1,,Public baseline
+corrector-ronch,91,0,False,0,0.1,,Public baseline
+corrector-ronch,92,0,False,0,0.1,,Public baseline
+corrector-ronch,93,0,False,0,0.1,,Public baseline
+corrector-ronch,94,0,False,0,0.1,,Public baseline
+corrector-ronch,95,0,False,0,0.1,,Public baseline
+corrector-ronch,96,0,False,0,0.1,,Public baseline
+corrector-ronch,97,0,False,0,0.1,,Public baseline
+corrector-ronch,98,0,False,0,0.1,,Public baseline
+corrector-ronch,99,0,False,0,0.1,,Public baseline
+corrector-ronch,100,0,False,0,0.1,,Public baseline

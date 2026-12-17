@@ -1,0 +1,11 @@
+{
+  "task": "wafer",
+  "split": "val",
+  "items": 439,
+  "scores": {
+    "wafer/wafer_iou": 0.929963103826968,
+    "wafer/wafer_kind_acc": 0.9954441913439636,
+    "wafer/turns_wafer_iou": 0.9341916250443271,
+    "wafer/turns_wafer_kind_acc": 0.9954441913439636
+  }
+}

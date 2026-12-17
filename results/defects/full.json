@@ -1,0 +1,13 @@
+{
+  "source": "Recorded whole-image benchmark summary, no per-image records available",
+  "test_images": 10,
+  "annotated": 1513,
+  "true_positive": 1509,
+  "false_positive": 155,
+  "eight_orientation_f1": 0.95,
+  "single_orientation_f1": 0.94,
+  "second_seed_f1": 0.952,
+  "matched_filter_mean_f1": 0.891,
+  "matched_filter_training_images": 85,
+  "matched_filter_selections": 3
+}

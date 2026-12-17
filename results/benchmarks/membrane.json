@@ -1,0 +1,13 @@
+{
+  "task": "membrane",
+  "split": "val",
+  "items": 300,
+  "scores": {
+    "membrane/membrane_f1_tol": 0.786745501313635,
+    "membrane/membrane_iou": 0.48220964076392486,
+    "membrane/membrane_recall_tol": 0.6671251274070584,
+    "membrane/turns_membrane_f1_tol": 0.7852578864898295,
+    "membrane/turns_membrane_iou": 0.48587808352250134,
+    "membrane/turns_membrane_recall_tol": 0.6619964700011499
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "omnimic",
+  "description": "OmniMic: one small microscopy model as tools for Claude",
+  "owner": { "name": "OmniMic team" },
+  "plugins": [
+    { "name": "omnimic", "source": "./plugin", "description": "Find and repair defects, remove noise and blur, measure, and align a simulated microscope, on your own computer" }
+  ]
+}

@@ -1,0 +1,266 @@
+[
+  {
+    "key": "wall00",
+    "label": "Microspheres",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of microspheres"
+  },
+  {
+    "key": "wall01",
+    "label": "Grain map",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of grain map"
+  },
+  {
+    "key": "wall02",
+    "label": "Moiré lattice",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of moiré lattice"
+  },
+  {
+    "key": "wall03",
+    "label": "Rod bacteria",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of rod bacteria"
+  },
+  {
+    "key": "wall04",
+    "label": "Powder diffraction",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of powder diffraction"
+  },
+  {
+    "key": "wall05",
+    "label": "Microtubules",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of microtubules"
+  },
+  {
+    "key": "wall06",
+    "label": "Pollen grains",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of pollen grains"
+  },
+  {
+    "key": "wall07",
+    "label": "Honeycomb lattice",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of honeycomb lattice"
+  },
+  {
+    "key": "wall08",
+    "label": "Vesicles",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of vesicles"
+  },
+  {
+    "key": "wall09",
+    "label": "AFM height",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of afm height"
+  },
+  {
+    "key": "wall10",
+    "label": "Nanowires",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of nanowires"
+  },
+  {
+    "key": "wall11",
+    "label": "Red blood cells",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of red blood cells"
+  },
+  {
+    "key": "wall12",
+    "label": "Convergent beam",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of convergent beam"
+  },
+  {
+    "key": "wall13",
+    "label": "Cell junctions",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of cell junctions"
+  },
+  {
+    "key": "wall14",
+    "label": "Magnetic domains",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of magnetic domains"
+  },
+  {
+    "key": "wall15",
+    "label": "Virus particles",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of virus particles"
+  },
+  {
+    "key": "wall16",
+    "label": "Electron hologram",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of electron hologram"
+  },
+  {
+    "key": "wall17",
+    "label": "Cell nuclei",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of cell nuclei"
+  },
+  {
+    "key": "wall18",
+    "label": "Quasicrystal",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of quasicrystal"
+  },
+  {
+    "key": "wall19",
+    "label": "Mineral grains",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of mineral grains"
+  },
+  {
+    "key": "wall20",
+    "label": "Silicon pillars",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of silicon pillars"
+  },
+  {
+    "key": "wall21",
+    "label": "Bacterial cryo-EM",
+    "kind": "real",
+    "source": "~/.cache/omnimic/examples/bacteria_3.npy"
+  },
+  {
+    "key": "wall22",
+    "label": "Atomic lattice",
+    "kind": "simulated",
+    "source": "~/.cache/omnimic/examples/lattice_60.npy"
+  },
+  {
+    "key": "wall23",
+    "label": "Phase map",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of phase map"
+  },
+  {
+    "key": "wall24",
+    "label": "Thon rings",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of thon rings"
+  },
+  {
+    "key": "wall25",
+    "label": "Lithography mask",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of lithography mask"
+  },
+  {
+    "key": "wall26",
+    "label": "Nanoparticles",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of nanoparticles"
+  },
+  {
+    "key": "wall27",
+    "label": "Chromatin",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of chromatin"
+  },
+  {
+    "key": "wall28",
+    "label": "Surface terraces",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of surface terraces"
+  },
+  {
+    "key": "wall29",
+    "label": "Kikuchi bands",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of kikuchi bands"
+  },
+  {
+    "key": "wall30",
+    "label": "Domain walls",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of domain walls"
+  },
+  {
+    "key": "wall31",
+    "label": "Ion impacts",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of ion impacts"
+  },
+  {
+    "key": "wall32",
+    "label": "Surface pits",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of surface pits"
+  },
+  {
+    "key": "wall33",
+    "label": "Fracture network",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of fracture network"
+  },
+  {
+    "key": "wall34",
+    "label": "Astigmatic probe",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of astigmatic probe"
+  },
+  {
+    "key": "wall35",
+    "label": "Particle clusters",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of particle clusters"
+  },
+  {
+    "key": "wall36",
+    "label": "Twinned grains",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of twinned grains"
+  },
+  {
+    "key": "wall37",
+    "label": "Nanopores",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of nanopores"
+  },
+  {
+    "key": "wall38",
+    "label": "Focal adhesions",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of focal adhesions"
+  },
+  {
+    "key": "wall39",
+    "label": "Collagen fibers",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of collagen fibers"
+  },
+  {
+    "key": "wall40",
+    "label": "Nanocrystals",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of nanocrystals"
+  },
+  {
+    "key": "wall41",
+    "label": "Spherulites",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of spherulites"
+  },
+  {
+    "key": "wall42",
+    "label": "Fibril network",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of fibril network"
+  },
+  {
+    "key": "wall43",
+    "label": "Phase contrast",
+    "kind": "simulated",
+    "source": "wall.py, NumPy/SciPy illustration of phase contrast"
+  }
+]

@@ -1,0 +1,3 @@
+{
+  "permissions": { "allow": ["mcp__plugin_omnimic_omnimic", "Read(./**)"] }
+}

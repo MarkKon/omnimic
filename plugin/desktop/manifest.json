@@ -1,0 +1,22 @@
+{
+  "manifest_version": "0.4",
+  "name": "omnimic",
+  "display_name": "OmniMic",
+  "version": "0.2.0",
+  "description": "Find defects, repair, restore and measure microscope images, and align a simulated microscope, with one small model on this computer.",
+  "author": { "name": "OmniMic team" },
+  "server": {
+    "type": "uv",
+    "entry_point": "server/server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--quiet", "--frozen", "--no-dev", "--project", "${__dirname}/python", "--extra", "mcp", "python", "${__dirname}/server/server.py"],
+      "env": { "OMNIMIC_WEIGHTS": "${user_config.weights}", "OMNIMIC_OUTPUT": "${user_config.output}" }
+    }
+  },
+  "user_config": {
+    "weights": { "type": "directory", "title": "Weights of one model for all tools", "description": "A trusted folder with model.pt and metrics.json. Leave empty to download the verified release.", "required": false, "default": "" },
+    "output": { "type": "directory", "title": "Folder for results", "description": "Pictures of the simulated microscope go here. Results for your own images go next to the image.", "required": false, "default": "${DOCUMENTS}/OmniMic" }
+  },
+  "compatibility": { "platforms": ["darwin", "linux"], "runtimes": { "python": ">=3.12" } }
+}

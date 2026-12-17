@@ -1,0 +1,9 @@
+condition    method                   n  score worst  phase  <=1  flat images
+standard     repeat, 2 rounds        50   96.3    79   1.40   12  26.8    6.0
+standard     repeat, 3 rounds        50   95.8    91   1.60    0  23.8    9.0
+standard     + zero, 3 rounds        50  100.0   100   0.57   47  38.6    9.0
+standard     combine, stop           50  100.0   100   0.48   49  40.5    9.8
+knobs 10%    repeat, 2 rounds        50   60.3     0   3.30    3  20.0    6.0
+knobs 10%    repeat, 3 rounds        50   94.6    70   1.61    1  24.6    9.0
+knobs 10%    + zero, 3 rounds        50   97.8    72   1.10   25  30.5    9.0
+knobs 10%    combine, stop           50   99.9    98   0.61   45  37.9   11.5

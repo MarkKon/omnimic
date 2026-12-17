@@ -1,0 +1,93 @@
+Scripted beam damage follows simulated time (TEM-view fix for the hackathon kit)
+
+The refresh throttle that keeps the live exhibit smooth also applied to scripts, so radiolysis
+in a script depended on how fast the machine ran: the same settings gave no change at all on a
+fast loop. Only the render loop throttles now; every other caller of update() is deterministic
+in simulated time. temview_kit applies this to the pinned TEM-view checkout on connect().
+
+diff --git a/js/main.js b/js/main.js
+index 98ff2d0..3ae27ea 100644
+--- a/js/main.js
++++ b/js/main.js
+@@ -2070,7 +2070,7 @@ function frame(now) {
+     hwPanel.poll(dt);
+     window.temDrive?.tick(dt);
+     scn.tick();
+-    sim.update(dt);
++    sim.update(dt, true);
+     const live = (S.clarity === 'real' && ['tem', 'stem', 'diff', 'ronch', 'cbed'].includes(S.mode) && !S.paused) || (S.mode === 'tomo' && (S.tomoView === 'series' || !sim.tomoVolume()) && sim.tomo?.ser?.proj.length === sim.tomo?.angles?.length); // a recorded tilt series plays on a loop
+     if (sim.version !== lastVer || (live && now - lastDraw > 70) || redraw) {
+       redraw = false;
+diff --git a/js/sim.js b/js/sim.js
+index f7de54e..1284fe0 100644
+--- a/js/sim.js
++++ b/js/sim.js
+@@ -1579,7 +1579,7 @@ export class Sim {
+   // Critical dose Dc ∝ β² (inelastic cross-section ∝ 1/β²), so lower voltage destroys the crystal faster.
+   // radiolysis: falls as β² at lower voltage; cooling to liquid-nitrogen temperature slows it several-fold
+   critDose() { return this.spec.Dc300 * Math.pow(P.betaOf(this.S.kV) / P.betaOf(300), 2) * radiolysisFactor(this.temp(), this.spec.cryoProtect ?? 3); }
+-  radiolysis(dt) {
++  radiolysis(dt, live = false) {
+     const S = this.S, spec = this.spec;
+     // tomography, 3D ED and SPA give each series its own dose and damage (the critical dose enters the series), so the
+     // live clock pauses there: otherwise every damage step would rebuild the phantom and discard the series
+@@ -1588,10 +1588,11 @@ export class Sim {
+     // too hot: the framework or the protein decomposes even without the beam (expressed as equivalent dose)
+     if (spec.thermalLimit && this.temp() > spec.thermalLimit) this.doseAcc += this.critDose() * 0.08 * Math.exp((this.temp() - spec.thermalLimit) / 40) * dt * S.speed;
+     const q = 1 - Math.exp(-this.doseAcc / this.critDose()), qs = Math.round(q * 40) / 40;
+-    // refresh at most ~3× a second, and never spend more than about a third of the time recomputing the
+-    // projected specimen (the expensive part, e.g. ~0.3 s for proteins in ice)
++    // live, refresh at most ~3× a second, and never spend more than about a third of the time recomputing the
++    // projected specimen (the expensive part, e.g. ~0.3 s for proteins in ice). Scripts follow simulated time
++    // only, so the same settings give the same damage on any machine.
+     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+-    if (qs !== spec.dmg && now - (this._dmgT || 0) > Math.max(330, 3 * (this._mapsMs || 0))) { this._dmgT = now; spec.dmg = qs; spec.damageVer++; this.invalidate('damage'); this._soft = true; }
++    if (qs !== spec.dmg && (!live || now - (this._dmgT || 0) > Math.max(330, 3 * (this._mapsMs || 0)))) { this._dmgT = now; spec.dmg = qs; spec.damageVer++; this.invalidate('damage'); this._soft = true; }
+   }
+   freshArea() {
+     const spec = this.spec;
+@@ -1726,12 +1727,12 @@ export class Sim {
+     if (M.k >= p.frames) this.stopMovie();
+   }
+ 
+-  update(dt) {
++  update(dt, live = false) {
+     if (syncCalibration(this.S)) this.invalidate('env'); // the kinetics follow the session's calibration profile
+     const rec = this.movie?.rec && !this.S.paused;
+     if (rec) dt = this.movieBefore() / (this.S.speed || 1);
+     this.sputter(dt);
+-    this.radiolysis(dt);
++    this.radiolysis(dt, live);
+     this.thermalStep(dt);
+     this.zlpStep(dt);
+     const S = this.S, m = S.mode;
+diff --git a/tools/temview-py/tests/test_headless.py b/tools/temview-py/tests/test_headless.py
+index e411c9c..b5e950a 100644
+--- a/tools/temview-py/tests/test_headless.py
++++ b/tools/temview-py/tests/test_headless.py
+@@ -1,4 +1,6 @@
+ """Headless backend: the same calls a script makes in the exhibit. Run: pytest tools/temview-py/tests"""
++import time
++
+ import numpy as np
+ import pytest
+ 
+@@ -290,3 +292,18 @@ def test_single_particle_cryo_em():
+     assert r["particles"] == 300 and r["kept"] > 250
+     assert 6 < r["resolution_A"] < 40
+     assert r["picking"]["recall"] > 0.5
++def test_beam_damage_follows_simulated_time_not_the_clock():
++    # the live exhibit throttles damage refreshes by wall time; a script must not depend on how fast it runs
++    def series(pause):
++        m = tv.connect("headless")
++        m.set(mode="tem", specimen="mof", kV=300, dose=2, fov_nm=20)
++        first = m.acquire().image.copy()
++        m.step(40)
++        time.sleep(pause)
++        last = m.acquire().image.copy()
++        m.close()
++        return np.abs(last - first).mean() / first.mean()
++
++    fast, paced = series(0), series(0.5)
++    assert fast > 0.01
++    assert fast == pytest.approx(paced, rel=0.05)

@@ -1,0 +1,469 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>OmniMic</title><link rel="icon" href="data:,">
+<style>body{margin:0;background:#000;display:grid;place-items:center;height:100dvh;overflow:hidden}canvas{width:min(100vw,177.77778vh);aspect-ratio:16/9;display:block}</style>
+<canvas aria-label="OmniMic film. Space, click or right arrow: next. Left arrow: back. R: restart. F: fullscreen. N: notes."></canvas>
+<script>
+// Every scene is a function of time, S[name](t). Its first frame is the last frame of the scene before. Data: build.py.
+const D=/*DATA*/;
+const canvas=document.querySelector('canvas'),screen2d=canvas.getContext('2d',{alpha:false});let c=screen2d;
+const A='#64ffcb',W='#f6f7f5',G='#aeb4b4',N='#737979',L='#3b4040',P=Math.PI,{sin,cos,min,max,hypot,abs,log10,floor,ceil}=Math;
+const clamp=x=>max(0,min(1,x)),ease=x=>{x=clamp(x);return x*x*x*(x*(6*x-15)+10)},mix=(a,b,k)=>a+(b-a)*k,e=(t,a,b)=>ease((t-a)/(b-a)),lin=(t,a,b)=>clamp((t-a)/(b-a));
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),tint=(a,b,k)=>k<=0?a:k>=1?b:`rgb(${rgb(a).map((v,i)=>Math.round(mix(v,rgb(b)[i],k)))})`;
+function al(a,fn){if(a<.004)return;c.save();c.globalAlpha*=min(1,a);fn();c.restore()}
+function lift(a,fn,dy=16){al(a,()=>{c.translate(0,dy*(1-a));fn()})}
+function font(z,w,ls){c.font=`${w} ${z}px "Helvetica Neue",Arial,sans-serif`;c.letterSpacing=ls*z+'px'}
+function T(s,x,y,z=28,col=W,{a='left',w=500,ls=-.012}={}){font(z,w,ls);c.textAlign=a;c.fillStyle=col;c.fillText(s,x,y)}
+const big={ls:-.045},mid={a:'center'},end={a:'right'},width=(s,z,w=500,ls=-.012)=>{font(z,w,ls);return c.measureText(s).width};
+// Official hackathon task numbers and titles (Miro board). One size for all four, set by the longest.
+const TASK={carbon:['3.8','Autonomous TEM/STEM Alignment'],defect:['1.25','Reconstruction-Free Defect Detection from Sparse STEM Measurements'],diff:['1.9','TEM Image and Diffraction Analysis'],cell:['1.19','TileBac: Automated Quantification of Bacterial Cell Envelope Integrity']};
+let taskSize=0;
+const title=s=>{if(typeof s==='string')return T(s,60,94,60,W,big);
+ taskSize||=min(60,...Object.values(TASK).map(([n,v])=>60*1800/(width('Task '+n,60,700,-.03)+24+width(v,60,500,-.035))));
+ const z=taskSize,n='Task '+s[0];T(n,60,94,z,A,{w:700,ls:-.03});T(s[1],60+width(n,z,700,-.03)+.4*z,94,z,W,{ls:-.035})},minus=s=>String(s).replace('-','−');
+function box(x,y,w,h,col,{fill,r=10,k=2.5}={}){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(col){c.strokeStyle=col;c.lineWidth=k;c.stroke()}}
+function line(pts,col,k=3,dash=[]){c.beginPath();pts.forEach(p=>c.lineTo(...p));c.strokeStyle=col;c.lineWidth=k;c.lineJoin='round';c.setLineDash(dash);c.stroke();c.setLineDash([])}
+function disc(x,y,r,col,edge){c.beginPath();c.arc(x,y,r,0,2*P);c.fillStyle=col;c.fill();if(edge){c.strokeStyle='#000';c.lineWidth=edge;c.stroke()}}
+function part(pts,from,to){ // the piece of a line between two lengths
+ const out=[];let s=0;for(let i=1;i<pts.length;i++){const [a,b]=[pts[i-1],pts[i]],d=hypot(b[0]-a[0],b[1]-a[1]),u=max(0,from-s)/d,v=min(d,to-s)/d;
+  if(v>u||(!out.length&&v>=u&&u<=1)){if(!out.length)out.push([mix(a[0],b[0],u),mix(a[1],b[1],u)]);out.push([mix(a[0],b[0],v),mix(a[1],b[1],v)])}s+=d;if(s>=to)break}
+ return out}
+const len=pts=>pts.slice(1).reduce((s,b,i)=>s+hypot(b[0]-pts[i][0],b[1]-pts[i][1]),0);
+function arrow(pts,col=W,k=4,grow=1){if(grow<=.01)return;const q=grow<1?part(pts,0,len(pts)*grow):pts,[a,b]=q.slice(-2),u=Math.atan2(b[1]-a[1],b[0]-a[0]),f=(d,w)=>[b[0]-d*cos(u)-w*sin(u),b[1]-d*sin(u)+w*cos(u)];
+ const size=min(1,len(q)/20);c.save();if(size<1)c.globalAlpha*=size;
+ line([...q.slice(0,-1),f(14*size,0)],col,k);c.beginPath();[b,f(20*size,11*size),f(20*size,-11*size)].forEach(p=>c.lineTo(...p));c.fillStyle=col;c.fill();c.restore()}
+function pulse(pts,k){if(k<=0||k>=1)return;const l=len(pts)-14,s=min(148,l*.95),h=k*(l+s);const q=part(pts,max(0,h-s),min(l,h));if(q.length>1){c.save();c.lineCap='round';line(q,A,6);c.restore()}}
+const I={};
+const pic=(n,x,y,d)=>c.drawImage(I[n],x,y,d,d),round=(n,x,y,d)=>{c.save();c.beginPath();c.arc(x,y,d/2,0,2*P);c.clip();pic(n,x-d/2,y-d/2,d);c.restore()}; // round: x,y is the centre
+function rings(pts,r){for(const [x,y,k=1] of pts)al(k,()=>{const q=r*(1.5-.5*k);for(const [col,w] of [['#0009',7],[A,3.5]]){c.beginPath();c.arc(x,y,q,0,2*P);c.strokeStyle=col;c.lineWidth=w;c.stroke()}})}
+function inside(x,y,d,fn){c.save();c.beginPath();c.rect(x,y,d,d);c.clip();fn();c.restore()}
+
+// ---------------------------------------------------------------- the diagram: every part has one place
+const tok=618,tf=775,head=1042,HEAD=218,out=1345,MAP=380,yMap=200,yDesc=618,yGiven=756,yAsk=907;
+const LIT={flow:1,token:1,given:1},ALL={frame:1,desc:1,given:1,ask:1,tokens:1,tf:1,heads:1,out:1};
+const path={image:x=>[[x,360],[tok-10,360]],desc:[[540,yDesc],[tok-10,yDesc]],given:[[540,yGiven],[tok-10,yGiven]],ask:[[540,yAsk],[tok-10,yAsk]],
+ image2:[[716,360],[tf-6,360]],desc2:[[718,yDesc],[tf-6,yDesc]],given2:[[718,yGiven],[tf-6,yGiven]],ask2:[[718,yAsk],[tf-6,yAsk]],
+ skip:[[563,360],[563,220],[head+HEAD/2,220],[head+HEAD/2,284]],flow:[[tf+187,365],[head-5,365]],token:[[tf+187,820],[head-5,820]],flow2:[[head+HEAD+2,365],[out-10,365]],token2:[[head+HEAD+2,820],[out-10,820]]};
+function base(l=LIT,r=ALL,edge=404){
+ const f=tint(L,W,l.flow),t=tint(L,W,l.token),g=tint(L,W,l.given),ft=tint(N,W,l.flow),tt=tint(N,W,l.token);
+ al(r.frame,()=>{box(585,140,705,905,'#8b9191',{fill:'#0d0f0f',r:22});T('27.5 million parameters',1257,1018,28,W,end)});
+ al(r.desc,()=>T('Image description',60,577,28));al(r.given,()=>T('Extra input',60,763,28,tint(N,W,l.given)));
+ al(r.tokens,()=>{T('Tokens',tok,182,28);arrow(path.image(edge));arrow(path.desc);arrow(path.given,g);arrow(path.ask);
+  for(let i=0;i<5;i++)box(tok+i*18,610,14.4,14.4,null,{fill:W,r:0});box(tok,748,14.4,14.4,null,{fill:g,r:0})});
+ al(r.tf,()=>{arrow(path.image2);arrow(path.desc2);arrow(path.given2,g);arrow(path.ask2);transformer()});
+ al(r.heads,()=>{arrow(path.skip,f);arrow(path.flow,f);arrow(path.token,t);
+  box(head,290,HEAD,150,f,{fill:tint('#0d0f0f','#1c2020',l.flow),r:12,k:3});T('Flow head',head+HEAD/2,360,34,ft,{...mid,w:700});T('draws maps',head+HEAD/2,402,27,tint(N,G,l.flow),mid);
+  box(head,745,HEAD,150,t,{fill:tint('#0d0f0f','#1c2020',l.token),r:12,k:3});T('Token head',head+HEAD/2,815,34,tt,{...mid,w:700});T('reads values',head+HEAD/2,857,27,tint(N,G,l.token),mid)});
+ al(r.out,()=>{arrow(path.flow2,f);arrow(path.token2,t)})}
+const transformer=()=>{box(tf,255,185,710,null,{fill:W,r:14});T('Transformer',tf+92.5,620,28,'#000',{...mid,w:700})};
+const NAME=[tok,1018,34];
+function name(k=1){const z=mix(250,NAME[2],k),ls=mix(-.045,-.012,k);
+ T('OmniMic',mix(960-width('OmniMic',z,600,ls)/2,NAME[0],k),mix(563,NAME[1],k),z,W,{w:600,ls})}
+function labels(k,nx,ny,cx,cy,lit=0){T('Numbers',nx,ny,28,tint(N,W,k));T('Classes',cx,cy,28,tint(N,W,lit))}
+const slot=a=>al(a,()=>box(out,yMap,MAP,MAP,L,{r:4}));
+
+// what goes into the diagram in each scene
+function fields(a,b=a,k=0){const lay=C=>{let x=60,y=595;return C.fields.map((s,i)=>{const n=width(s,25)+22;if(x+n>530){x=60;y+=50}const r=[x,y,n,C.known.includes(i)?1:0,s];x+=n+9;return r})},p=lay(a),q=lay(b);
+ p.forEach((u,i)=>{const v=q[i],x=mix(u[0],v[0],k),y=mix(u[1],v[1],k),n=mix(u[2],v[2],k),l=mix(u[3],v[3],k);box(x,y,n,41,tint(L,W,l),{r:7,k:2});
+  if(u[4]===v[4])T(u[4],x+n/2,y+29,25,tint(N,W,l),mid);else{al(1-k*2,()=>T(u[4],x+n/2,y+29,25,tint(N,W,l),mid));al(k*2-1,()=>T(v[4],x+n/2,y+29,25,tint(N,W,l),mid))}})}
+function given(s){const n=width(s,25)+22;box(226,733,n,41,W,{r:7,k:2});T(s,226+n/2,762,25,W,mid)}
+function chips(words,y,col,x=60){words.forEach((w,i)=>{const full=w==='region',n=width(w,27)+24;if(x+n>530){x=60;y+=54}
+ box(x,y,n,46,col,{fill:full&&col,r:8});T(w,x+n/2,y+32,27,full?'#000':col,mid);x+=n;if(i<words.length-1){T('+',x+14,y+32,27,col,mid);x+=28}});return x}
+const ask=C=>{T(C.askTitle,60,867,28,C.plain?W:A);C.words.forEach((w,i)=>{const x=chips(w,884+54*i,i||C.plain?W:A);if(C.more&&i===C.words.length-1)T('…',x+16,911+54*i,34,i?W:A)})};
+function tokens(C,k=1){for(const [n,cols,x,y,p,m] of C.tokens){const g=max(1.4,p*.2);for(let i=0;i<n;i++){const age=k*1.25-i/n;c.fillStyle=age<=0?L:m===i||age<.23?A:W;c.fillRect(x+i%cols*p,y+floor(i/cols)*p,p-g,p-g)}}}
+const F=['pixel size','kV','dose','pixels measured'],grid=(n,p,y=315)=>[n*n,n,tok,y,p,-1],qs=(n,m,y=899)=>[n,5,tok,y,18,m];
+const one={atoms:{fields:['microscope',...F],known:[0,1,2,3,4],askTitle:'Question',plain:1,words:[['centre','atom_column']],tokens:[[64,8,tok,315,11.5,31],qs(1,-1)]},
+ carbon:{fields:['STEM',...F],known:[0],askTitle:'10 questions',more:1,words:[['coma','x','probe']],tokens:[0,1,2].map(i=>grid(14,6.2,232+i*95)).concat([qs(10,3,890)]),edge:545},
+ defect:{title:TASK.defect,image:'Image: real WSe₂ crystal, all pixels',fields:['STEM',...F],known:[0],askTitle:'Question',words:[['region','defect']],tokens:[grid(8,11.5),qs(1,0)],draw:()=>crop(60,yMap,340,B)},
+ ctf:{title:TASK.diff,image:'Images: simulated',fields:['TEM',...F],known:[0,1,2,3],askTitle:'3 questions',more:1,words:[['defocus'],['astigmatism','twofold','x']],tokens:[grid(14,6.5),qs(3,0)]},
+ diff:{title:TASK.diff,image:'Images: simulated',fields:['TEM',...F],known:[0],askTitle:'Question',words:[['kind','crystal']],tokens:[grid(16,5.75),qs(1,0)],draw:()=>pair(1,1)},
+ cell:{title:TASK.cell,image:'Image: real bacterium, cryo-EM',fields:['TEM',...F],known:[0],askTitle:'Question',words:[['region','membrane','bacteria','outer']],tokens:[grid(16,5.75),qs(1,0)],draw:()=>pic('cell',60,yMap,340)}};
+function signal(C,t,a,route,hasGiven){
+ const u=t-a,k=(p,q)=>lin(u,p,q);
+ pulse(path.image(C.edge||404),k(0,.52));pulse(path.desc,k(.12,.58));pulse(path.ask,k(.22,.62));
+ if(hasGiven)pulse(path.given,k(.16,.6));
+ if(route==='flow'||route==='both')pulse(path.skip,k(.36,1.68));
+ for(const [i,n] of ['image2','desc2','ask2','given2'].entries()){
+  if(i===3&&!hasGiven)continue;
+  pulse(path[n],k(.82+.04*i,1.19+.04*i))}
+ const light=e(u,.45,.62)*(1-e(u,.89,1.15));
+ al(light,()=>{c.fillStyle=A;for(let i=0;i<5;i++)c.fillRect(tok+i*18,610,14.4,14.4);if(hasGiven)c.fillRect(tok,748,14.4,14.4)});
+ // One sweep through the stationary shared transformer, then the selected readout.
+ if(u>1.08&&u<1.65){
+  const x=tf-100+385*k(1.08,1.65),g=c.createLinearGradient(x-100,0,x+100,0);
+  g.addColorStop(0,'#64ffcb00');g.addColorStop(.5,'#64ffcb99');g.addColorStop(1,'#64ffcb00');
+  box(tf,255,185,710,null,{fill:g,r:14});T('Transformer',tf+92.5,620,28,'#000',{...mid,w:700})}
+ for(const h of route==='both'?['flow','token']:[route]){
+  pulse(path[h],k(1.43,1.73));pulse(path[h+'2'],k(1.85,2.14));
+  al(e(u,1.55,1.76)*(1-e(u,1.92,2.35)),()=>box(head,h==='flow'?290:745,HEAD,150,A,{fill:'#64ffcb12',r:12,k:4}))}
+ return k(.44,1.05)}
+
+// ---------------------------------------------------------------- 1, 2
+const S={},LEN={},HOLD={};
+LEN['0']=1.5;HOLD['0']=3;
+const TEAM=[['jasper','Jasper De Landsheere','Data Science, Bioscience Engineering'],['leonard','Leonard Galustian','Data Science, Computer Engineering'],['konstantin','Konstantin Mark','Technical Mathematics']];
+S['0']=t=>{const q=(a,b)=>e(t,a,b);
+ al(q(0,.8),()=>{const i=I.team_karlsplatz,h=1100,w=h*i.width/i.height,x=1440-w*.495;c.drawImage(i,x,-10,w,h);
+  T('Photo: Böhringer, CC BY-SA 3.0 AT',1890,1056,17,'#ffffff80',end)});
+ lift(q(.1,.65),()=>{pic('team_tu',80,80,150);T('Heid Lab',264,147,76,W,big);T('Deep Learning for chemical reactions',268,203,33,G)});
+ TEAM.forEach(([n,who,studied],i)=>lift(q(.3+i*.12,.9+i*.12),()=>{const y=410+i*230;round('team_'+n,170,y,180);T(who,300,y-14,46,W,{ls:-.03});T('PhD student',300,y+30,29,A);T(studied,300,y+70,29,G)}))};
+LEN['1']=2.2;HOLD['1']=1.6;
+const tagline=()=>T('One model for microscopy.',960,678,66,A,{...mid,...big});
+// The nine hackathon tasks frame the title (1.9 with both of its images): name, number, x, y, width, height. The 1.20 crop opens into the diagram input.
+const a1Frame=[['focus','3.8'],['wse','1.25'],['cell','1.19']].map(([n,id],i)=>[n,id,40+i*621,40,598,220]).concat([
+ ['tem','1.9',1580,284,300,244],['pattern','1.9',1580,552,300,244],
+ ['membrane','1.11',1282,820,598,220],['instrument','3.7',661,820,598,220],['afm','1.27',40,820,598,220],
+ ['lattice','2.8',40,552,300,244],['crystal','1.20',40,284,300,244]]);
+function art(n,w,h){const z=max(w/d6W,h/212);c.translate((w-d6W*z)/2,n==='focus'?h/2-80*z:(h-212*z)/2+11*z);c.scale(z,z);d6Photo(n)}
+function a1Tile(n,x,y,w,h,k){
+ if(k===1)return pic(n,x,y,w);
+ const r=10*(1-k);c.save();c.beginPath();c.roundRect(x,y,w,h,r);c.clip();c.fillStyle='#000';c.fillRect(x,y,w,h);c.translate(x,y);
+ if(n==='crystal')pic(n,0,(h-w)/2,w);else art(n,w,h);
+ c.restore();al(1-k,()=>box(x,y,w,h,'#ffffff38',{r,k:1.5}))}
+function a1Border(t,u=0){a1Frame.forEach(([n,id,x,y,w,h],i)=>{
+ const lead=n==='crystal',d=.04*(i%3),a=e(t,.3+i*.07,.8+i*.07),k=lead?e(u,.23,.91):0;
+ const X=mix(x,60,k),Y=mix(y,yMap,k)+14*(1-a);
+ al(a*(lead?mix(.82,1,k):.82*(1-e(u,d,.35+d))),()=>a1Tile(n,X,Y,mix(w,340,k),mix(h,340,k),k));
+ al(a*(1-e(u,0,.24)),()=>{const m=width(id,30,700)+26;box(X+12,Y+h-56,m,44,null,{fill:'#000000d9',r:8});T(id,X+12+m/2,Y+h-23,30,A,{...mid,w:700})})})}
+function a1Title(t,u=0){
+ lift(e(t,0,.69),()=>name(e(u,.16,1.14)),22);
+ lift(e(t,.3,.86)*(1-e(u,0,.3)),tagline,-12)}
+S['1']=t=>{al(1-e(t,0,.4),()=>S['0'](LEN['0']));a1Border(t-.3);a1Title(t-.3)};
+function atoms(a=1,b=1,q=1,m=1,tk=1,mapTitle=m){
+ al(a,()=>{T('Images',60,182);pic('crystal',60,yMap,340);for(let i=0;i<=8;i++){line([[60+i*42.5,200],[60+i*42.5,540]],'#ffffff8c',1.5);line([[60,200+i*42.5],[400,200+i*42.5]],'#ffffff8c',1.5)}box(357.5,327.5,42.5,42.5,A,{r:0,k:5});T('1 patch,',418,406,26,G);T('1 token',418,438,26,G)});
+ al(b,()=>given('camera length'));al(q,()=>ask(one.atoms));al(tk,()=>tokens(one.atoms,tk));al(mapTitle,()=>T('Maps',out,182));al(m,()=>pic('map',out,yMap,MAP))}
+LEN['2']=4;HOLD['2']=2;
+S['2']=t=>{const q=(a,b)=>e(t,a,b),k=q(1.03,1.39);
+ a1Border(LEN['1'],t);
+ base(LIT,{frame:q(.53,.86),desc:q(.88,1.22),given:q(1.12,1.46),tokens:k,tf:q(1.24,1.73),heads:q(2.23,2.74),out:q(2.72,3.15)});
+ a1Title(LEN['1'],t);
+ lift(q(.45,.88),()=>title('One model.'));al(q(.91,1.25),()=>fields(one.atoms));
+ atoms(q(.91,1.24),q(1.14,1.48),q(1.29,1.63),q(3.08,3.83),0,q(1.28,1.61));
+ const lit=signal(one.atoms,(t-1.6)*1.23,0,'both',true),p=q(1.62,2.27);
+ al(k,()=>tokens(one.atoms,lit));
+ if(p>0&&p<1)box(mix(357.5,698.5,p),mix(327.5,349.5,p),mix(42.5,9.2,p),mix(42.5,9.2,p),A,{r:0,k:3,fill:'#64ffcb33'});
+ al(q(1.36,1.7),()=>labels(1,out+10,810,out+10,852,1))};
+
+// ---------------------------------------------------------------- 3 problem 1
+const CB=['focus','plus','minus'],FOC=['focus 0','+30 nm','−30 nm'];
+const R1=D.first.reading,fx=(i,n)=>minus(R1[i].toFixed(n)),ROWS=[['defocus',0,-1,1,'nm'],['twofold astigmatism',1,2,1,'nm'],['coma',3,4,0,'nm'],['threefold astigmatism',5,6,0,'nm'],['spherical aberration',7,-1,1,'µm'],['fourfold astigmatism',8,9,2,'µm']];
+// Reuse the same path and highlights, running the sweep in 1.25 seconds.
+function signalB(C,t,a,route,given){return signal(C,(t-a)*1.88,0,route,given)}
+function table(head,n,join=0){
+ al(head,()=>{T('x',out+362,667,26,G,end);T('y',out+462,667,26,G,end);ROWS.forEach((r,i)=>{const y=719+i*48;line([[out,y-35],[1865,y-35]],L,1.5);T(r[0],out,y,27);T(r[4],1865,y,26,G,end)})});
+ ROWS.forEach(([,i,j,d],r)=>{
+  const value=(index,x,col)=>al(min(1,n-index)*(1-e(join,.45,.82)),()=>T(fx(index,d),out+x-700*join+(1700-out-x)*join**3,mix(719+r*48,716,join**3),29,col,end));
+  value(i,j<0?424:362,r===2?A:W);if(j>0)value(j,462,W)})}
+function carbon(i){const x=138.5+163*i;round(CB[i],x,360,157);T(FOC[i],x,478,26,W,mid)}
+LEN['3']=3.5;HOLD['3']=2;
+S['3']=(t,join=0)=>{const q=(a,b)=>e(t,a,b),o=1-q(0,.35),move=q(.18,.83),d=1-move,i=q(.08,.72);
+ const diagram=()=>{
+  base({flow:d,token:1,given:d},ALL,mix(404,545,q(.08,.31)));name();atoms(0,o,o,o,1-i);fields(one.atoms,one.carbon,move);
+  al(1-o,()=>T('Maps',out,182,28,tint(W,N,move)));slot(move);labels(1,mix(out+10,out,move),mix(810,667,move),mix(out+10,out,move),mix(852,1018,move),d);
+  lift(i,()=>T('Images: carbon film, simulated',60,182));lift(q(.41,.89),()=>ask(one.carbon));
+  al(i,()=>tokens(one.carbon,signalB(one.carbon,t,.99,'token')))};
+ const inputs=()=>{
+  lift(o,()=>title('One model.'),-14);lift(q(.26,.65),()=>title(TASK.carbon));
+  if(i<1){c.save();c.beginPath();c.rect(60,145,483,400);c.clip();c.translate(-483*i,0);atoms(1,0,0,0,0);c.translate(483,0)}
+  for(let j=0;j<3;j++)carbon(j);if(i<1)c.restore()};
+ const a=1-e(join,0,.45);
+ al(a,diagram);table(q(2.03,2.32)*a,(t-2.27)/.102,join);al(a,inputs)};
+
+// ---------------------------------------------------------------- 5 ten lens errors -> one
+// Phase of every lens error over the lens, in the error unit (pi/4), as in challenges/3.8/submission.py.
+function waves(x,y){const r=hypot(x,y)*.03,f=Math.atan2(y,x),z=R1,q=8e-9/2.5079e-12;return [r*r/2*z[0],r*r/2*(z[1]*cos(2*f)+z[2]*sin(2*f)),r**3*(z[3]*cos(f)+z[4]*sin(f)),r**3/3*(z[5]*cos(3*f)+z[6]*sin(3*f)),250*r**4*z[7],250*r**4*(z[8]*cos(4*f)+z[9]*sin(4*f))].map(v=>v*q)}
+const rim=[];for(let i=1;i<=24;i++)for(let j=0;j<72;j++){const a=j/36*P;rim.push([i/24*cos(a),i/24*sin(a)])}const rimW=rim.map(p=>waves(...p));
+const LN=200,lens=Object.assign(document.createElement('canvas'),{width:LN,height:LN}),lens2d=lens.getContext('2d'),lensW=[],shot=lens2d.createImageData(LN,LN);
+for(let j=0;j<LN;j++)for(let i=0;i<LN;i++){const x=(i+.5)/LN*2-1,y=1-(j+.5)/LN*2;lensW.push(hypot(x,y)>1.02?null:waves(x,y))}
+const sum=(w,k)=>w.reduce((a,v,i)=>a+v*k[i],0);
+function worst(k){let b=0,n=0;rimW.forEach((w,i)=>{const v=abs(sum(w,k));if(v>b){b=v;n=i}});return [b,rim[n]]}
+let lensKey='';function drawLens(k,x,y,r){const key=k.join();if(key!==lensKey){lensW.forEach((w,i)=>{const v=w?20+235*min(1,abs(sum(w,k))/215):0;const j=4*i;shot.data[j]=shot.data[j+1]=shot.data[j+2]=v;shot.data[j+3]=255});lens2d.putImageData(shot,0,0);lensKey=key}
+ c.save();c.beginPath();c.arc(x,y,r,0,2*P);c.clip();c.drawImage(lens,x-r,y-r,2*r,2*r);c.restore();c.beginPath();c.arc(x,y,r,0,2*P);c.strokeStyle='#8b9191';c.lineWidth=2.5;c.stroke()}
+// The patterns, their errors and the mint line come from one recorded run (seed 101); the other 49 lines from the study.
+const logY=(lo,hi,y0,y1)=>v=>y0-log10(v/lo)/log10(hi/lo)*(y0-y1),LIM=1+3*Math.sqrt(Math.log(100/75));
+const x5=i=>180+i*237,y5=logY(.15,500,930,405),X5=[230,717,1203,1690],shown=[0,24,48,72].map(i=>D.frames[i]);
+function calm(n,x,y,d){const i=floor(n),k=n-i;round('f'+i,x,y,d);if(k>.01)al(k,()=>round('f'+(i+1),x,y,d))}
+LEN['5']=7.9;HOLD['5']=2.5;
+S['5']=t=>{const q=(a,b)=>e(t,a,b),s=q(5.05,5.77);
+ if(t<1)S['3'](99,q(.04,.98));
+ lift(q(.29,.62),()=>title('Iterative correction'));
+ const at=i=>[mix(X5[i],x5(i),s),mix(360,207,s),mix(350,168,s)],num=(v,i,x=at(i)[0],y=mix(752,345,s),z=mix(110,46,s))=>T(v.toFixed(1),x,y,z,i===3?A:W,{...mid,...big});
+ // Keep the estimate separate from the recorded ground truth.
+ const m=q(1.71,2.49),x=mix(960,at(0)[0],m),y=mix(360,at(0)[1],m),d=mix(300,at(0)[2],m),caption=1-q(4.91,5.21);
+ al(q(.28,.65)*(1-q(1.93,2.41)),()=>drawLens([1,1,1,1,1,1],x,y,d/2));
+ al(q(.64,.92)*(1-q(1.75,2.05)),()=>{T('phase error from the ten values',x,612,32,W,mid);T(D.first.one.toFixed(1),x,752,110,A,{...mid,...big})});
+ al(q(.74,1.05)*caption,()=>T('Phase error in units of π/4: 1 = one eighth of a wavelength',960,994,28,G,mid));
+ al(q(1.78,2.38),()=>calm(0,x,y,d));
+ al(q(2.07,2.42),()=>{num(shown[0],0,x);al(caption,()=>{T('at the start',x,612,32,W,mid);T('true phase error, known because the microscope is simulated',960,920,32,G,mid)})});
+ for(let r=0;r<3;r++){const a=2.52+r*.72;if(t<=a)break;const g=(X5[r]+X5[r+1])/2,[x,y,d]=at(r+1),n=24*r+24*q(a+.15,a+.74);
+  al(caption,()=>{al(q(a,a+.18),()=>T('correct',g,335,31,A,mid));arrow([[g-48,362],[g+48,362]],W,5,q(a,a+.24));al(q(a+.4,a+.68),()=>T(`after ${3*r+3} images`,X5[r+1],612,32,W,mid))});
+  al(q(a+.15,a+.38),()=>calm(n,x,y,d));al(q(a+.48,a+.74),()=>num(shown[r+1],r+1))}
+ al(q(5.59,5.9),()=>{[1,10,100].forEach(v=>{line([[180,y5(v)],[1128,y5(v)]],'#2b2f2f',1.5);T(v,160,y5(v)+10,28,G,end)});for(let i=0;i<5;i++){line([[x5(i),405],[x5(i),930]],'#2b2f2f',1.5);T(3*i,x5(i),972,30,W,mid)}T('images used',654,1020,30,W,mid);c.save();c.translate(78,668);c.rotate(-P/2);T('phase error (log scale)',0,0,28,W,mid);c.restore()});
+ D.runs.filter(r=>r.seed!==101).forEach((r,n)=>{const a=6.27+n*.009,k=4*lin(t,a,a+.81),p=r.e.map((v,i)=>[x5(i),y5(v)]),l=[p[0]];if(k<=0)return;for(let i=1;i<p.length&&k>i-1;i++){const f=min(1,k-i+1);l.push([mix(p[i-1][0],p[i][0],f),mix(p[i-1][1],p[i][1],f)])}line(l,'#dfe4e355',2);p.forEach((v,i)=>{if(k>=i)disc(...v,i===p.length-1?5:3,'#dfe4e3cc')})});
+ al(q(6.88,7.16),()=>[[LIM,'pass limit '+LIM.toFixed(1)],[1,'full score: 1 or less']].forEach(([v,w],i)=>{line([[180,y5(v)],[1128,y5(v)]],W,3,[12,8]);T(w,192,y5(v)+(i?38:-14),28)}));
+ const p=shown.map((v,i)=>[x5(i),y5(v)]),k=q(5.82,6.42)*len(p);if(k>0){const l=part(p,0,k);line(l,'#000',11);line(l,A,6);let d=0;p.forEach((v,i)=>{if(i)d+=hypot(v[0]-p[i-1][0],v[1]-p[i-1][1]);if(k>=d-1)disc(...v,9,A,3)})}
+ lift(q(7,7.36),()=>{T('OmniMic, calibrated',1230,245,40,W,big);T('50 of 50',1230,400,150,A,{...big,w:600});T('aligned',1230,528,150,A,{...big,w:600})});
+ lift(q(7.25,7.59),()=>['full score in 49','about 10 of 150 allowed images'].forEach((w,i)=>T(w,1230,626+i*60,42,W,{ls:-.03})));
+ lift(q(7.48,7.86),()=>['Simulated microscope, same carbon','film as in training. Local test,','official scoring formula.'].forEach((w,i)=>T(w,1230,892+i*38,28,G)))};
+
+// ---------------------------------------------------------------- 6 three more problems
+const B={x:16,y:656,d:320},Z={x:192,y:896,d:72};
+const crop=(x,y,d,b,n='wse')=>c.drawImage(I[n],b.x,b.y,b.d,b.d,x,y,d,d),marks=(b,x,y,d)=>D.defects.filter(([u,v])=>u>b.x&&u<b.x+b.d&&v>b.y&&v<b.y+b.d).map(([u,v])=>[x+(u+.5-b.x)*d/b.d,y+(v+.5-b.y)*d/b.d]);
+function exchange(O,C,i,w,lit){
+ // Replace the specimen within its aperture. Keep the ports and shared words at rest.
+ inside(60,yMap,340,()=>{c.translate(-340*i,0);if(i<1)O.draw();c.translate(340,0);if(i>0)C.draw()});
+ lift(1-2*i,()=>T(O.image,60,182),-9);lift(2*i-1,()=>T(C.image,60,182),9);
+ al(1-i,()=>tokens(O));al(i,()=>tokens(C,lit));
+ lift(1-2*w,()=>ask(O),-12);lift(2*w-1,()=>ask(C),12)}
+function defectAnswer(a,r,zoom){al(a,()=>{const s=MAP/B.d,p=marks(B,out,yMap,MAP);T('Map: likely defects',out,182,28,A);crop(out,yMap,MAP,B);
+ inside(out,yMap,MAP,()=>rings(p.map(([x,y])=>[x,y,ease(r*1.6-.6*(x-out)/MAP)]),11));al(e(zoom,.8,1),()=>T(`${p.length} places marked by the model`,out,614,26));
+ if(zoom>0){const zx=out+(Z.x-B.x)*s,zy=yMap+(Z.y-B.y)*s,zd=Z.d*s,g=e(zoom,.25,.85),x=mix(zx,1525,g),y=mix(zy,675,g),d=mix(zd,335,g);al(zoom*5,()=>box(zx,zy,zd,zd,W,{r:0,k:3}));if(g>0){line([[zx+zd,zy],[x+d,y]],W,2);crop(x,y,d,Z,'wse2x');inside(x,y,d,()=>rings(marks(Z,x,y,d),mix(11,30,g)));box(x,y,d,d,W,{r:0,k:3})}}})}
+LEN['6a']=4;HOLD['6a']=2;
+S['6a']=t=>{const q=(a,b)=>e(t,a,b),C=one.defect,f=q(1.04,1.62),m=q(2.73,2.98);const open=q(0,.72);
+ // Part the plot and its summary along their existing gutter.
+ if(open<1)for(const side of [-1,1])al(1-open,()=>{
+  c.translate(side*425*open,0);c.beginPath();c.rect(side<0?0:1180,0,side<0?1180:740,1080);c.clip();S['5'](99)});
+
+ al(q(.06,.36),()=>box(585,140,705,905,null,{fill:'#000',r:22}));
+ const side=q(.36,.72);
+ al(q(.12,.62),()=>{base({flow:f,token:1-f,given:0},{...ALL,desc:side,given:side,out:side});name()});
+ al(side,()=>{al(1-q(2.6,2.8),()=>T('Maps',out,182,28,tint(N,W,f)));slot(1-m);labels(1-f,out+10,810,out+10,852);fields(C)});
+ lift(q(.39,.74),()=>title(C.title));lift(q(.56,.97),()=>{C.draw();T(C.image,60,182)});lift(q(.83,1.21),()=>ask(C));al(q(.73,1),()=>tokens(C,signalB(C,t,1.62,'flow')));defectAnswer(m,lin(t,2.9,3.44),lin(t,3.36,3.98))};
+LEN['6b']=5.1;HOLD['6b']=2;
+// Task 1.9 has two parts, so the model runs twice: first the TEM image, then the diffraction pattern.
+function pair(a,b){[['tem','TEM image',60,a],['diff','Diffraction',238,b]].forEach(([n,w,x,k])=>al(mix(.28,1,k),()=>{pic(n,x,279,162);T(w,x+81,476,26,W,mid)}))}
+function row(a,y,n,v,hot){al(a,()=>{line([[out,y-37],[1865,y-37]],L,1.5);T(n,out,y,hot?32:28,hot?A:W);T(v,1865,y,hot?32:30,hot?A:W,end)})}
+function opticsAnswer(u,v){const [f,a,g]=D.gallery.ctf,d=D.diff,p=v=>v>.999?'> 99.9 %':v<.001?'< 0.1 %':(100*v).toFixed(1)+' %';
+ [['defocus',minus(f.toFixed(1))+' nm'],['astigmatism',a.toFixed(1)+' nm'],['astigmatism direction',g.toFixed(0)+'°']].forEach(([n,w],i)=>row(u-i,690+i*50,n,w));
+ row(v,904,'strontium titanate',p(d.prob.sto),1);al(v,()=>T(`gold ${p(d.prob.au)}, silicon ${p(d.prob.si)}`,out,942,25,G));row(v-1,998,'lattice constant, from a table','3.905 Å')}
+S['6b']=t=>{const q=(a,b)=>e(t,a,b),O=one.defect,X=one.ctf,Y=one.diff,o=1-q(0,.32),i=q(.16,.76),w=q(.58,1.1),f=1-q(.96,1.54),m=1-f,n=q(3.1,3.45),z=q(4.72,5.05);
+ base({flow:f,token:1-f,given:n});name();lift(o,()=>title(O.title),-14);lift(q(.23,.58),()=>title(X.title));n>0?fields(X,Y,n):fields(O,X,i);
+ defectAnswer(o,1,1);al(q(.27,.48),()=>T('Maps',out,182,28,tint(N,W,f)));slot(1-o);
+ labels(m,mix(out+10,out,m),mix(810,634,m),mix(out+10,out,m),mix(852,850,m),n);
+ lift(n,()=>given(`camera length ${D.diff.camera_mm} mm`));
+ const C={...X,draw:()=>pair(max(1-n,z),n)};
+ if(t<3.1)exchange(O,C,i,w,signalB(X,t,1.54,'token'));
+ else{C.draw();T(X.image,60,182);al(1-n,()=>tokens(X));al(n,()=>tokens(Y,signalB(Y,t,3.5,'token',1)));lift(1-2*n,()=>ask(X),-12);lift(2*n-1,()=>ask(Y),12)}
+ opticsAnswer((t-2.6)/.16,(t-4.6)/.16)};
+LEN['6c']=3.2;HOLD['6c']=1.5;
+let cellEdge=[];
+function cellAnswer(a,k){al(a,()=>{T('Map: the cell',out,182,28,A);pic('cell',out,yMap,MAP)});const s=MAP/256,p=cellEdge.map(([x,y])=>[out+x*s,yMap+y*s]);if(k>0)inside(out,yMap,MAP,()=>{al(e(k,.7,1),()=>{c.beginPath();c.moveTo(out-8,p[0][1]);p.forEach(v=>c.lineTo(...v));c.lineTo(out-8,p.at(-1)[1]);c.closePath();c.fillStyle='#64ffcb33';c.fill()});const l=part(p,0,len(p)*e(k,0,.8));if(l.length>1)line(l,A,4.5)})}
+S['6c']=(t,moved)=>{const q=(a,b)=>e(t,a,b),O=one.diff,C=one.cell,o=1-q(0,.32),i=q(.16,.76),w=q(.46,.94),f=q(.84,1.42),m=1-f,a=q(2.49,2.73);
+ base({flow:f,token:1-f,given:1-q(.48,.8)});if(!moved)name();lift(o,()=>title(O.title),-14);lift(q(.23,.58),()=>title(C.title));fields(O,C,i);al(o,()=>opticsAnswer(9,9));
+ al(1-q(2.39,2.56),()=>T('Maps',out,182,28,tint(N,W,f)));slot(1-a);labels(m,mix(out+10,out,m),mix(810,634,m),mix(out+10,out,m),mix(852,850,m),m);
+ lift(1-q(.48,.8),()=>given(`camera length ${D.diff.camera_mm} mm`),-10);exchange(O,C,i,w,signalB(C,t,1.42,'flow'));cellAnswer(a,lin(t,2.64,3.18))};
+
+// ---------------------------------------------------------------- 6d every task
+LEN['6d']=2.8;HOLD['6d']=4;
+const d6Data=D.gallery,d6W=426,d6H=192;
+const d6Tiles=[
+ ['focus',...TASK.carbon,'10 lens errors   ·   Defocus '+minus(D.first.reading[0].toFixed(1))+' nm'],
+ ['wse',...TASK.defect,'Likely defects'],
+ ['diff',...TASK.diff,'Defocus '+minus(d6Data.ctf[0].toFixed(1))+' nm  ·  Astigmatism '+d6Data.ctf[1].toFixed(1)+' nm', D.diff.predictions_csv==='sto'?'SrTiO₃':D.diff.predictions_csv],
+ ['cell',...TASK.cell,'Cell outline'],
+ ['spacing','1.20','Accurate Interatomic Distance Measurement in STEM Images of Quintuple-Layer Materials','Atom positions'],
+ ['afm','1.27','Uncertainty-Aware Inpainting of AFM, PFM, KPFM and STEM Images','Missing pixels filled'],
+ ['lattice','2.8','Atomic structure from STEM images','In-plane cell   ·   '+d6Data.sides.slice(0,2).map(n=>n.toFixed(2)).join(' × ')+' Å'],
+ ['instrument','3.7','TEM/STEM Instrument Calibration','Magnification   × '+d6Data.mag.toFixed(3)],
+ ['membrane','1.11','AI-Powered Basement Membrane Segmentation and Quantification','Membrane outline'],
+ ['wafer','','Chip defect detection in SEM images','Defect outline'],
+ ['sem','','Sorting SEM images by type','Type: '+d6Data.sem_kind.toLowerCase()],
+ ['noisy','','Removing noise and blur','Restored image']
+];
+function d6Cell(w,k){
+ c.save();c.translate(0,-129*k);c.scale(w/MAP,w/MAP);c.translate(-out,-yMap);cellAnswer(1,1);c.restore();
+}
+function d6Photo(n){
+ const w=d6W;
+ if(n==='cell'){
+  d6Cell(w,1);
+ }else if(n==='focus'){
+  CB.forEach((v,i)=>round(v,71+i*142,80,138));
+ }else if(n==='pattern'){
+  pic('diff',107,-11,212);
+ }else if(n==='diff'){
+  pic('tem',0,-11,212);pic('diff',214,-11,212);
+ }else if(n==='wse'){
+  crop(0,-110,w,B);rings(marks(B,0,-110,w),9);
+ }else if(n==='afm'||n==='noisy'){
+  pic(n,0,-11,212);pic(n==='afm'?'filled':'restored',214,-11,212);
+  arrow([[189,79],[237,79]],A,4);
+ }else{
+  const top=n==='membrane'?-149:-112;
+  pic(n,0,top,w);
+  if(n==='spacing')rings(d6Data.atoms.map(([x,y])=>[(x+.5)*w/128,top+(y+.5)*w/128]),10);
+ }
+}
+function d6Tile(i,caption=1){
+ const [im,id,label,answer,extra]=d6Tiles[i],w=d6W,h=d6H;
+ c.save();c.beginPath();c.rect(0,0,w,h);c.clip();c.save();if(caption===1)d6Photo(im);c.restore();
+ c.globalAlpha*=caption;
+ const g=c.createLinearGradient(0,100,0,h);g.addColorStop(0,'#0000');g.addColorStop(1,'#000');c.fillStyle=g;c.fillRect(0,100,w,h-100);
+ T(answer,10,h-13,extra?22:26,W,{ls:-.025});
+ if(extra)T(extra,w-12,31,24,A,end);
+ c.restore();
+ al(caption,()=>{
+ const z=23,style={ls:-.022};
+ if(id)T(id,0,222,z,A,{w:700});
+ let x=id?width(id,z,700)+13:0,y=222,s='';
+ for(const word of label.split(' ')){
+  if(s&&(width(s+' '+word,z,500,style.ls)>w-x||(im==='wse'&&word==='STEM'))){T(s,x,y,z,G,style);x=0;y+=26;s=''}
+  s+=(s?' ':'')+word;
+ }
+ T(s,x,y,z,G,style);
+ });
+}
+S['6d']=t=>{
+ const k=e(t,.12,.91),fade=e(t,0,.49);
+ // The moving answer replaces its original image from the very first frame.
+ al(1-fade,()=>{c.beginPath();c.rect(0,0,1920,1080);c.rect(out,yMap,MAP,MAP);c.clip('evenodd');S['6c'](99)});
+ lift(e(t,.32,.94),()=>title('All the same model.'));
+ for(let i=0;i<12;i++){
+  const x=60+i%4*458,y=146+floor(i/4)*306,start=.44+[3,2,1,0,4,5,6,7,8,9,10,11][i]*.164;
+  const a=e(t,start,start+.55);
+  if(i===3&&k<1){
+   const w=mix(MAP,d6W,k),h=mix(MAP,d6H,k);
+   c.save();c.translate(mix(out,x,k),mix(yMap,y,k));c.beginPath();c.rect(0,0,w,h);c.clip();
+   d6Cell(w,k);c.restore();
+   c.save();c.translate(x,y);d6Tile(i,e(t,.68,.91));c.restore();
+  }else al(a,()=>{c.translate(x,y+30*(1-a));d6Tile(i)});
+ }
+};
+
+// ---------------------------------------------------------------- 6e
+LEN['6e']=3.1;HOLD['6e']=0;
+const levels=[],picks=new Map(),middle=(x,y)=>x>=-2&&x<2&&abs(y)<=1;
+function surface(width,height){return Object.assign(document.createElement('canvas'),{width,height})}
+function prepareWall(){
+ // Fill from the centre out. Keep the nearest examples unique and exclude local repeats thereafter.
+ let seed=3819,random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const cells=[];
+ for(let y=-58;y<=58;y++)for(let x=-50;x<50;x++)if(!middle(x,y))cells.push([x,y,hypot(x+.5,y*.7)]);
+ cells.sort((a,b)=>a[2]-b[2]);
+ cells.forEach(([x,y],i)=>{
+  let j=i;
+  if(i>=D.wall.length){
+   const used=new Set();
+   for(let v=-3;v<=3;v++)for(let u=-2;u<=2;u++)used.add(picks.get(x+u+128*(y+v))?.id);
+   do j=floor(random()*D.wall.length);while(used.has(j));
+  }
+  picks.set(x+128*y,{id:j,flip:i>=D.wall.length?floor(random()*4):0});
+ });
+ const main=d6Tiles.map(([im])=>{
+  const q=surface(426,192);c=q.getContext('2d');d6Photo(im);return q;
+ });
+ c=screen2d;
+ // Same world coordinates at each resolution. Downsample each source once per level.
+ for(const [nx,ny,w,h] of [[14,17,220,104],[42,51,72,34],[100,117,30,14]]){
+  const q=surface(nx*w,ny*h),ctx=q.getContext('2d',{alpha:false}),gap=max(2,Math.round(w/30));
+  const thumbs=[...D.wall.map(([key])=>I[key]),...main].map(im=>{
+   const a=surface(w-gap,h-gap),g=a.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,a.width,a.height);return a;
+  });
+  for(let y=-floor(ny/2);y<=floor(ny/2);y++)for(let x=-nx/2;x<nx/2;x++){
+   const {id,flip}=picks.get(x+128*y)??{id:D.wall.length+4*(y+1)+x+2,flip:0};
+   ctx.setTransform(flip&1?-1:1,0,0,flip&2?-1:1,(x+nx/2+.5)*w,(y+ny/2)*h);
+   ctx.drawImage(thumbs[id],-floor(thumbs[id].width/2),-floor(thumbs[id].height/2));
+  }
+  levels.push({q,nx,ny});
+ }
+}
+// One repeating unit of the two interleaved WSe₂ sublattices. The input image
+// has a 27.55 x 15.92 px repeat, with a second peak a third of a period away.
+const unit=surface(132,76);
+function atomField(w,h,k){
+ const g=unit.getContext('2d');g.fillStyle='#323232';g.fillRect(0,0,132,76);
+ for(let j=0;j<2;j++)for(let i=-1;i<3;i++){
+  const x=33+66*i+k*((j?33:-33)+(i%2?-11:11)),y=19+38*j;
+  const p=g.createRadialGradient(x,y,0,x,y,19);
+  p.addColorStop(0,i%2?'#bbb':'#eee');p.addColorStop(.4,i%2?'#777':'#999');p.addColorStop(1,'#323232');
+  g.fillStyle=p;g.fillRect(x-19,y-19,38,38);
+ }
+ c.save();c.translate(960-k*.14,540-h/2+k*2.61);c.scale(w/66,h/38);
+ c.fillStyle=c.createPattern(unit,'repeat');c.fillRect(-5000,-3500,10000,7000);c.restore();
+}
+function glide(u){return u>=1?u-.5:u*u*u*(1-u/2)}
+S['6e']=t=>{
+ if(t===0)return S['6d'](LEN['6d']);
+ if(t>=LEN['6e'])return S['7'](0);
+ // Ease the velocity in log scale. The photo keeps moving at the same scale as the dots.
+ const left=LEN['6e']-t,p=(left<.72?2.49-.72*glide(left/.72):.5*glide(t/.5))/2.49;
+ const s=Math.pow(22.07/442,p),pack=e(t,.16,.53),cap=1-e(t,0,.34);
+ const w=s*mix(458,442,pack),h=s*mix(306,208,pack)+e(t,1.55,2.38)*s*47.2;
+ const first=e(t,.54,.79),second=1-e(w,149,200),third=1-e(w,50,67);
+ const dots=e(t,1.98,2.44),photo=e(t,2.51,2.99);
+ if(first<1){
+  al(cap,()=>title('All the same model.'));
+  for(let y=-5;y<=5;y++)for(let x=-5;x<5;x++){
+   const X=960+(x+.5)*w,Y=548-8*pack+y*h;
+   if(abs(X-960)>960+213*s||abs(Y-540)>540+96*s)continue;
+   c.save();c.translate(X,Y);c.scale(s,s);c.translate(-213,-96);
+   if(middle(x,y)){
+    const i=4*(y+1)+x+2;
+    if(cap<1){c.save();c.beginPath();c.rect(0,0,426,192);c.clip();d6Photo(d6Tiles[i][0]);c.restore()}
+    if(cap)d6Tile(i,cap);
+   }else al(e(t,.19,.41),()=>c.drawImage(I[D.wall[picks.get(x+128*y).id][0]],0,0,426,192));
+   c.restore();
+  }
+ }
+ if(dots<1)[first,second,third].forEach((a,i,blend)=>{
+  if(blend[i+1]===1)return;
+  const {q,nx,ny}=levels[i];al(a,()=>c.drawImage(q,960-nx*w/2,540-ny*h/2,nx*w,ny*h));
+ });
+ if(photo<1)al(dots,()=>atomField(w,h,e(t,2.34,2.75)));
+ al(photo,()=>{
+  const z=w/22.07;c.drawImage(I.wse9,960-1100*z,540-820*z,1640*z,1640*z);
+ });
+ al(e(t,2.82,3.1),()=>rings(endRings,14));
+ al(e(t,2.16,2.96),crystalShade);
+};
+function crystalShade(){const g=c.createLinearGradient(300,0,1120,0);g.addColorStop(0,'#0000');g.addColorStop(.75,'#000000e0');g.addColorStop(1,'#000');c.fillStyle=g;c.fillRect(0,0,1920,1080)}
+
+// ---------------------------------------------------------------- 7
+function logo(x,y,r,t=113){c.save();c.translate(x,y);c.rotate(.17*t);for(let j=0;j<36;j++){const a=j*P/18,b=a+t*.45;c.beginPath();c.ellipse(0,0,r*(.86+.13*cos(3*b)),r*(.43+.09*sin(3*b)),a,0,2*P);c.strokeStyle=`rgba(245,250,249,${.55+.35*sin(2*b)})`;c.lineWidth=1.4;c.stroke()}c.restore()}
+LEN['7']=4.35;HOLD['7']=2.8;
+const endRings=D.defects.map(([u,v])=>[-140+(u+.5)*(1640/1024),-280+(v+.5)*(1640/1024)]).filter(([x])=>x<1150);
+const CALLS=[['API',`curl localhost:8000/find_defects -d '{"image": "wse2.png"}'`],['CLI','omnimic find_defects wse2.png'],['MCP','find_defects {"image": "wse2.png"}'],['Claude','Find the defects in wse2.png']];
+function call([name,code],y){T(name,1080,y,21,G);c.font='400 18px Menlo,Consolas,monospace';c.letterSpacing='0px';const n=c.measureText(code).width;box(1166,y-24,n+22,34,'#ffffff24',{fill:'#ffffff0f',r:7,k:1.2});c.font='400 18px Menlo,Consolas,monospace';c.letterSpacing='0px';c.textAlign='left';c.fillStyle='#cdd3d2';c.fillText(code,1177,y-1)}
+S['7']=t=>{const q=(a,b)=>e(t,a,b),idle=max(0,t-LEN['7']),m=q(.43,1.98);
+ // The entrance eases to rest. Integrate a smooth speed ramp, then let the phase run without wrapping.
+ const u=min(1,idle/1.4),spin=.55*(1.4*u*u*u*(1-.5*u)+max(0,idle-1.4));
+ // Drift together inside the original overscan. The fade stays fixed to the screen.
+ {c.save();c.translate(28*(1-cos(2*P*idle/43)),19*(cos(2*P*idle/57)-1));
+  c.drawImage(I.wse9,-140,-280,1640,1640);rings(endRings,14);c.restore();
+  crystalShade()}
+ al(q(.58,1.3),()=>T('OmniMic',1292,mix(412,367,m),108,W,{w:600,ls:-.045}));
+ al(q(1.43,2.14),()=>logo(1170,330,91,113-1.6*(1-q(1,LEN['7']))+spin));
+ lift(q(1.92,2.75),()=>T('Same weights.',1080,560,92,W,big));
+ lift(q(2.98,3.96),()=>T('Next question.',1080,664,92,A,big));
+ CALLS.forEach((v,i)=>lift(q(3.3+i*.1,3.95+i*.1),()=>call(v,800+i*50),10))};
+
+// ---------------------------------------------------------------- player
+const NOTES={'0':'We are Jasper, Leonard and Konstantin, PhD students in the Heid Lab at TU Wien in Vienna. Normally we do deep learning for chemical reactions.',
+ '1':'This is OmniMic. One model with one architecture for many microscopy tasks: images and a question go in, maps or numbers come out.',
+ '2':'Image patches, a description, sometimes a number, and the question become tokens. The flow head draws maps. The token head gives numbers or classes. We trained all 27.5 million parameters from scratch.',
+ '3':'Task 3.8, autonomous alignment. Three images of a carbon film give us ten lens errors.',
+ '5':'Those ten values give us one phase error. We correct the lenses and look again. All 50 simulated starts aligned, using about ten images each.',
+ '6a':'Task 1.25. Same weights, new question: the flow head marks likely defects in a real crystal.',
+ '6b':'Task 1.9 has two parts. From a TEM image, the token head reads defocus and astigmatism. From a diffraction pattern, it names the crystal, one of three. The lattice constant then comes from a table.',
+ '6c':'Task 1.19. Back to the flow head, which traces the outline of the cell.',
+ '6d':'Those four are part of nine hackathon tasks for the same weights. They also outline chip defects, sort SEM images and clean up noisy pictures. For atomic structure the model reads only the unit cell, not the full structure.',
+ '6e':'What could it learn next? These are example images, almost all made by computer.',
+ '7':'Same weights. Next question. You can call the model through an API, on the command line, as an MCP server, or just ask Claude.'};
+const order=['0','1','2','3','5','6a','6b','6c','6d','6e','7'],url=new URLSearchParams(location.search),auto=url.has('auto');let at=0,t=0,playing=false,notes=false,last=0,ready=false,raf=0;
+function draw(){c=screen2d;c.setTransform(canvas.width/1920,0,0,canvas.width/1920,0,0);c.globalAlpha=1;c.fillStyle='#000';c.fillRect(0,0,1920,1080);if(at&&t===0)S[order[at-1]](LEN[order[at-1]]);else {const n=order[at];S[n](n==='7'?t:min(t,LEN[n]))}
+ if(notes){c.fillStyle='#16191a';c.fillRect(0,880,1920,200);T(order[at],60,945,30,A);let s='',y=945;for(const w of NOTES[order[at]].split(' ')){if(width(s+w,34)>1660){T(s,150,y,34);s='';y+=46}s+=w+' '}T(s,150,y,34)}}
+function size(){const s=min(2,max(.5,canvas.clientWidth*(devicePixelRatio||1)/1920));canvas.width=Math.round(1920*s);canvas.height=Math.round(1080*s);if(ready)draw()}
+function tick(now){t+=max(0,min(.1,(now-last)/1000));last=now;const n=order[at],stop=LEN[n]+(auto?HOLD[n]:0);if(n!=='7'&&t>=stop){if(auto&&at<order.length-1){at++;t=0}else{t=LEN[n];playing=false}}draw();if(playing)raf=requestAnimationFrame(tick)}
+function play(i,from=0){cancelAnimationFrame(raf);at=i;t=from;playing=order[i]==='7'||from<LEN[order[i]];last=performance.now();draw();if(playing)raf=requestAnimationFrame(tick)}
+const next=()=>t<LEN[order[at]]?play(at,LEN[order[at]]):at<order.length-1&&play(at+1),back=()=>at>0&&play(at-1,LEN[order[at-1]]); // a click during an animation completes it
+onclick=()=>ready&&next();onresize=size;
+onkeydown=ev=>{if(!ready||ev.repeat||ev.metaKey||ev.ctrlKey)return;const k=ev.key.toLowerCase();if(k===' '||k==='arrowright'){ev.preventDefault();next()}if(k==='arrowleft')back();if(k==='r')play(0);if(k==='n'){notes=!notes;draw()}if(k==='f')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
+function brighter(n,f){const i=I.wse2,q=Object.assign(document.createElement('canvas'),{width:i.width,height:i.height}),h=q.getContext('2d');h.drawImage(i,0,0);const d=h.getImageData(0,0,q.width,q.height);for(let j=0;j<d.data.length;j++)if(j%4<3)d.data[j]*=f;h.putImageData(d,0,0);I[n]=q}
+window.film={order,LEN,HOLD,get state(){return [order[at],t,playing]},seek(i,s){cancelAnimationFrame(raf);playing=false;at=i;t=s;draw()},worst:()=>worst([1,1,1,1,1,1])[0]};
+Promise.all(Object.entries(D.img).map(([k,v])=>{const i=I[k]=new Image;i.src=v;return i.decode()})).then(()=>{
+ brighter('wse',1.75);brighter('wse2x',2);brighter('wse9',1.35);
+ const h=Object.assign(document.createElement('canvas'),{width:256,height:256}).getContext('2d');h.drawImage(I.mask,0,0);const m=h.getImageData(0,0,256,256).data;const on=(x,y)=>m[4*(y*256+x)]>127,left=[],right=[];
+ for(let y=0;y<256;y++){let a=0,b=255;while(a<256&&!on(a,y))a++;if(a>255)continue;while(!on(b,y))b--;left.push([a,y+.5]);right.push([b+1,y+.5])}
+ const cut=left.findIndex(v=>v[0]===0),end2=left.length-1-[...left].reverse().findIndex(v=>v[0]===0); // the image border cuts the cell between these rows
+ const raw=[...left.slice(0,cut+1).reverse(),...right,...left.slice(end2).reverse()];
+ cellEdge=raw.map((v,i)=>{const n=min(3,i,raw.length-1-i),w=raw.slice(i-n,i+n+1);return [0,1].map(a=>w.reduce((x,u)=>x+u[a],0)/w.length)});
+ prepareWall();ready=true;size();let s=url.get('s');if(s==='6')s='6a';const i=order.indexOf(s);document.body.dataset.ready=1;if(i>=0)url.has('t')?film.seek(i,+url.get('t')):play(i,LEN[s]);else play(0)});
+</script></html>

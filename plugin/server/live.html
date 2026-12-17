@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>OmniMic live view</title>
+<style>
+:root{--bg:#0b0d11;--card:#14181f;--line:#262d37;--ink:#ebeef2;--dim:#929dab;--hot:#ffaa3c;--cool:#5cc8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 ui-sans-serif,system-ui,sans-serif;padding:18px 22px}
+header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}h1{font-size:22px;margin:0;font-weight:600}
+.brand{color:var(--hot);font-weight:700;letter-spacing:.02em}.tag{border:1px solid var(--cool);color:var(--cool);border-radius:99px;padding:1px 10px;font-size:13px}
+#busy{color:var(--hot);margin-left:auto}#note{color:var(--dim);margin:10px 0 16px;max-width:110ch}
+#panels[hidden]{display:none!important}#panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}#panels img{width:100%;max-height:68vh;object-fit:contain;display:block;background:#101318;border:1px solid var(--line);border-radius:6px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px;margin-top:4px}section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px}section:empty,section.off{display:none}
+h2{font-size:13px;color:var(--dim);margin:0 0 8px;font-weight:600}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{padding:2px 0}td:last-child{text-align:right}
+svg{width:100%;height:150px}li{color:var(--dim)}ol{margin:0;padding:0;list-style:none}
+#stage{position:relative;height:min(72vh,820px);background:radial-gradient(circle at 50% 42%,#1a2029,#0c0e12);border:1px solid var(--line);border-radius:6px;overflow:hidden}#stage[hidden]{display:none}
+#stage canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}#stage canvas:active{cursor:grabbing}
+#legend{position:absolute;left:14px;top:12px;pointer-events:none}#legend div{display:flex;align-items:center;gap:8px;margin:2px 0}#legend i{width:13px;height:13px;border-radius:50%}
+#how{position:absolute;left:8px;bottom:8px;padding:3px 7px;border-radius:5px;background:#0c0e12b0;color:var(--ink);pointer-events:none}#scale{position:absolute;right:16px;bottom:12px;text-align:right;pointer-events:none}#scale b{display:block;height:3px;background:var(--ink);margin-top:3px}
+#views{position:absolute;right:12px;top:12px;display:flex;gap:6px}#views button{font:inherit;color:var(--ink);background:#1d232c;border:1px solid var(--line);border-radius:6px;padding:4px 12px;cursor:pointer}#views button.on{border-color:var(--hot);color:var(--hot)}
+</style>
+<header><span class="brand">OmniMic</span><h1 id="title"></h1><span id="sim" class="tag" hidden>Simulated microscope</span><span id="busy"></span></header>
+<div id="stage" hidden><canvas aria-label="3D structure; drag to turn, scroll to zoom"></canvas><div id="legend"></div><div id="how"></div><div id="scale"></div>
+<div id="views"><button data-v="top">Top</button><button data-v="tilt">Tilt</button><button data-v="side">Side</button><button data-v="spin">Turn</button></div></div>
+<div id="panels"></div><p id="note"></p>
+<div class="row"><section id="numbers"></section><section id="history"></section><section id="knobs"></section><section id="log"></section></div>
+<script>
+const $=i=>document.getElementById(i), el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+function table(id,title,rows){const s=$(id);s.replaceChildren();if(!rows.length)return;const t=el('table');for(const[a,b]of rows){const r=el('tr');r.append(el('td',a),el('td',b));t.append(r)}s.append(el('h2',title),t)}
+function chart(h){const s=$('history');s.replaceChildren();if(!h.length)return;const N='http://www.w3.org/2000/svg',g=document.createElementNS(N,'svg');g.setAttribute('viewBox','0 0 300 150');
+ const top=Math.max(...h.map(p=>p.remaining),.1),x=i=>30+i*(h.length>1?240/(h.length-1):0),y=v=>120-100*v/top,add=(n,a,t)=>{const e=document.createElementNS(N,n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;g.append(e)};
+ add('line',{x1:20,x2:290,y1:120,y2:120,stroke:'#262d37'});add('polyline',{points:h.map((p,i)=>x(i)+','+y(p.remaining)).join(' '),fill:'none',stroke:'#ffaa3c','stroke-width':2});
+ h.forEach((p,i)=>{add('circle',{cx:x(i),cy:y(p.remaining),r:4,fill:'#ffaa3c'});add('text',{x:x(i),y:y(p.remaining)-9,fill:'#ebeef2','font-size':12,'text-anchor':'middle'},p.remaining.toFixed(2));add('text',{x:x(i),y:138,fill:'#929dab','font-size':11,'text-anchor':'middle'},'check '+(i+1))});
+ s.append(el('h2','Remaining lens error read by the model (0 = aligned)'),g)}
+// ---- 3D: drag to turn, scroll to zoom. Plain canvas; balls are small pictures drawn from far to near.
+const D3=(()=>{const box=$('stage'),cv=box.querySelector('canvas'),c=cv.getContext('2d'),rgb=a=>`rgb(${a})`;let S=null,turn=0,tilt=55,zoom=1,spin=true,drag=null,goal=null,dirty=true,last=0;const balls={};
+ const ball=(col,ghost)=>balls[col+ghost]??=(()=>{const b=document.createElement('canvas');b.width=b.height=96;const g=b.getContext('2d');
+  if(ghost){const r=g.createRadialGradient(48,48,8,48,48,47);r.addColorStop(0,`rgba(${col},.22)`);r.addColorStop(.75,`rgba(${col},.45)`);r.addColorStop(1,`rgba(${col},1)`);g.fillStyle=r}
+  else{const m=f=>`rgb(${col.map(v=>Math.min(255,v*f|0))})`,r=g.createRadialGradient(34,30,3,48,48,50);r.addColorStop(0,`rgb(${col.map(v=>v*.35+165|0)})`);r.addColorStop(.28,m(1.08));r.addColorStop(.75,m(.66));r.addColorStop(1,m(.3));g.fillStyle=r}
+  g.beginPath();g.arc(48,48,47,0,7);g.fill();return b})();
+ function draw(){const k=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w)return;if(cv.width!==w*k|0||cv.height!==h*k|0){cv.width=w*k;cv.height=h*k}c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,w,h);
+  const t=turn*Math.PI/180,p=tilt*Math.PI/180,ct=Math.cos(t),st=Math.sin(t),cp=Math.cos(p),sp=Math.sin(p),fit=Math.min(w/(S.size*1.25),h/(S.size*(cp+.15+.42*sp))),far=3.2*S.size;
+  const P=S.atoms.map(([x,y,z])=>{const X=x*ct+y*st,Y=-x*st+y*ct,d=-Y*sp+z*cp,f=fit*zoom*far/Math.max(far-d*Math.min(zoom,1.5),far*.2);return[w/2+X*f,h/2-(Y*cp+z*sp)*f,d,f]});
+  const ds=P.map(q=>q[2]),lo=Math.min(...ds),span=Math.max(...ds)-lo,fog=d=>span>8?.45+.55*(d-lo)/span:1;
+  const L=S.bonds.map(([i,j])=>[Math.min(P[i][2],P[j][2])-.01,i,j]);P.forEach((q,i)=>L.push([q[2],i,-1]));L.sort((a,b)=>a[0]-b[0]);
+  for(const[d,i,j]of L){const[x,y,,f]=P[i];if(x<-60||x>w+60||y<-60||y>h+60)continue;c.globalAlpha=1;
+   if(j>=0){const g=fog(d);c.strokeStyle=`rgb(${[104,112,124].map(v=>v*g|0)})`;c.lineWidth=Math.max(1,.2*f);c.beginPath();c.moveTo(x,y);c.lineTo(P[j][0],P[j][1]);c.stroke();continue}
+   const a=S.atoms[i],e=S.elements[a[3]],r=Math.max(1.5,e.radius*(a[4]===1?1.25:.82)*f);if(a[4]!==1){c.globalAlpha=fog(d)}c.drawImage(ball(a[4]===1?[255,70,84]:e.colour,a[4]===1),x-r,y-r,2*r,2*r);
+   if(a[4]===2){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(x,y,r+3,0,7);c.stroke()}}
+  c.globalAlpha=1;const per=S.unit==='px'?S.scale:10,units=[.1,.2,.5,1,2,5,10,20,50,100,200,500].filter(u=>u*per*fit*zoom<w*.24),u=units.pop()??.1;
+  $('scale').replaceChildren(`${u} ${S.unit==='px'?'px':'nm'}`,(()=>{const b=el('b');b.style.width=u*per*fit*zoom+'px';b.style.marginLeft='auto';return b})());
+  for(const b of $('views').children)b.classList.toggle('on',b.dataset.v==='spin'&&spin)}
+ function loop(now){const dt=Math.min(50,now-last);last=now;if(S&&!box.hidden){if(goal){const s=Math.min(1,dt/140);turn+=(goal[0]-turn)*s;tilt+=(goal[1]-tilt)*s;dirty=true;if(Math.abs(goal[1]-tilt)+Math.abs(goal[0]-turn)<.1)goal=null}else if(spin&&!drag){turn+=dt*.008;dirty=true}if(dirty){dirty=false;draw()}}requestAnimationFrame(loop)}
+ cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];spin=false;goal=null;cv.setPointerCapture(e.pointerId);dirty=true};cv.onpointermove=e=>{if(!drag)return;turn-=(e.clientX-drag[0])*.4*(tilt>90?-1:1);tilt=Math.max(-90,Math.min(180,tilt-(e.clientY-drag[1])*.4));drag=[e.clientX,e.clientY];dirty=true};cv.onpointerup=cv.onpointercancel=()=>{drag=null};
+ cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.5,Math.min(12,zoom*Math.exp(-e.deltaY*.0015)));dirty=true},{passive:false});addEventListener('resize',()=>{dirty=true});
+ $('views').onclick=e=>{const v=e.target.dataset.v;if(!v)return;if(v==='spin'){spin=!spin;goal=null}else{spin=false;const near=a=>a+360*Math.round((turn-a)/360);goal={top:[near(0),0],tilt:[near(20),55],side:[near(S.turn),90]}[v];zoom=v==='side'?3:1}dirty=true};requestAnimationFrame(loop);
+ return{async show(file){if(!file){box.hidden=true;return}if(box.dataset.now!==file){S=await(await fetch(file)).json();box.dataset.now=file;turn=20;tilt=55;zoom=1;spin=!matchMedia('(prefers-reduced-motion: reduce)').matches;$('how').textContent=S.label+'. Drag to turn, scroll to zoom.';
+  $('legend').replaceChildren(...S.legend.map(([col,t])=>{const d=el('div'),i=el('i');if(/^missing|^ring/.test(t)){i.style.border='2px solid '+rgb(col)}else i.style.background=rgb(col);d.append(i,t);return d}))}box.hidden=false;dirty=true}}})();
+let seen=-1;async function tick(){try{const s=await(await fetch('live.json')).json();if(s.version!==seen){seen=s.version;$('title').textContent=s.title;$('note').textContent=s.note;$('sim').hidden=!s.simulated;$('busy').textContent=s.busy?s.busy+' …':'';const in3d=s.active==='model'&&s.model;await D3.show(in3d?s.model.scene:null);$('panels').hidden=!!in3d;
+ const want=s.panels.map(p=>p.file).join();if($('panels').dataset.now!==want){const im=s.panels.map(p=>{const i=new Image();i.src=p.file;i.alt=s.title;return i});await Promise.allSettled(im.map(i=>i.decode()));$('panels').replaceChildren(...im);$('panels').dataset.now=want}
+ table('numbers','Result',s.numbers);table('knobs','Simulated microscope settings',s.knobs);chart(s.history);const l=$('log');l.replaceChildren(el('h2','Steps'));const o=el('ol');for(const e of[...s.log].reverse())o.append(el('li',e.time+'  '+e.text));l.append(o)}}catch{$('busy').textContent='Live view stopped'}setTimeout(tick,300)}tick()
+</script></html>

@@ -1,0 +1,14 @@
+{
+  "task": "lattice",
+  "split": "test",
+  "items": 352,
+  "scores": {
+    "lattice/test_a_mae": 0.07400499517267399,
+    "lattice/test_b_mae": 0.0838618885387074,
+    "lattice/test_short_mae": 0.06569454386322339,
+    "lattice/test_long_mae": 0.08864689081833195,
+    "lattice/test_gamma_mae": 0.27212795325216244,
+    "lattice/test_system_acc": 0.9630681818181818,
+    "lattice/test_a_side_acc": 0.9573863636363636
+  }
+}

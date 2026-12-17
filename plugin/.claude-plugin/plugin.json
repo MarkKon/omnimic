@@ -1,0 +1,8 @@
+{
+  "name": "omnimic",
+  "version": "0.2.0",
+  "description": "One small microscopy model on your own computer: find and repair defects, remove noise and blur, measure, and align a simulated microscope, with a live view beside the chat.",
+  "author": { "name": "OmniMic team" },
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

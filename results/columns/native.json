@@ -1,0 +1,12 @@
+{
+  "spacing_err_pm": 13.543872620300924,
+  "spacing_matched_err_pm": 6.35665332124842,
+  "spacing_matched_std_pm": 4.863799300542478,
+  "spacing_f1": 0.9102713296992712,
+  "spacing_in_plane_bias_pm": 0.08303186625855079,
+  "spacing_in_plane_std_pm": 6.580620105770961,
+  "spacing_out_of_plane_bias_pm": 0.06319498610611775,
+  "spacing_out_of_plane_std_pm": 7.816017499802743,
+  "spacing_vdw_gap_bias_pm": 4.088784712205142,
+  "spacing_vdw_gap_std_pm": 7.600192614815977
+}

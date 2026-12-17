@@ -1,0 +1,6 @@
+{
+  "default": "core-1",
+  "tested": {
+    "find_defects": "Full-image benchmark on 10 real WSe2 test images: F1 0.950 with eight orientations, 0.940 with one. No WSe2 labels were used in training."
+  }
+}

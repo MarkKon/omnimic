@@ -1,0 +1,15 @@
+{
+  "task": "crystal",
+  "split": "val",
+  "items": 400,
+  "scores": {
+    "crystal/crystal_atom_f1": 0.9959141870321744,
+    "crystal/crystal_atom_region_iou": 0.9285824219585067,
+    "crystal/crystal_defect_region_iou": 0.7891599341124794,
+    "crystal/crystal_defect_f1": 0.44219154443485764,
+    "crystal/turns_crystal_atom_f1": 0.9968102594249758,
+    "crystal/turns_crystal_atom_region_iou": 0.9340567708902073,
+    "crystal/turns_crystal_defect_region_iou": 0.8072681371246346,
+    "crystal/turns_crystal_defect_f1": 0.5515200430454668
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "task": "bacteria",
+  "split": "test",
+  "items": 624,
+  "scores": {
+    "bacteria/test_bacteria_iou": 0.8949855492482262,
+    "bacteria/test_bacteria_dice": 0.9445780167187627,
+    "bacteria/test_bacteria_inner_iou": 0.8908758693539832,
+    "bacteria/test_bacteria_outer_iou": 0.8990952291424692,
+    "bacteria/test_turns_bacteria_iou": 0.8931514146846802,
+    "bacteria/test_turns_bacteria_dice": 0.9435549224316224,
+    "bacteria/test_turns_bacteria_inner_iou": 0.888815089444986,
+    "bacteria/test_turns_bacteria_outer_iou": 0.8974877399243744
+  }
+}

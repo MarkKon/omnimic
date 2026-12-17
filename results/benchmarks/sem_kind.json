@@ -1,0 +1,9 @@
+{
+  "task": "sem_kind",
+  "split": "val",
+  "items": 2128,
+  "scores": {
+    "sem_kind/sem_kind_acc": 0.8788760241951179,
+    "sem_kind/sem_kind_acc_all": 0.9013157894736842
+  }
+}

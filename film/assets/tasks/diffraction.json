@@ -1,0 +1,12 @@
+{
+ "case": "diff-031",
+ "camera_mm": 800.0,
+ "counts_per_px": "noise-free",
+ "prob": {
+  "au": 9.900861140754202e-11,
+  "si": 2.849448583840757e-10,
+  "sto": 0.9999999996160465
+ },
+ "camera_length_correction": 0.9998127818107605,
+ "predictions_csv": "sto"
+}
