@@ -1,0 +1,252 @@
+{
+  "package": "0.4.2",
+  "selection": [
+    {
+      "cfg": [
+        1.5,
+        7,
+        0.15
+      ],
+      "split": "val",
+      "n": 64,
+      "spacing_err_pm": 11.758539590278575,
+      "spacing_matched_err_pm": 7.16834839642489,
+      "spacing_matched_std_pm": 5.9927979125564965,
+      "spacing_f1": 0.943382077240345,
+      "spacing_in_plane_bias_pm": 0.18791527696126184,
+      "spacing_in_plane_std_pm": 8.215156554638954,
+      "spacing_out_of_plane_bias_pm": 0.03018122738547884,
+      "spacing_out_of_plane_std_pm": 9.388833364954964,
+      "spacing_vdw_gap_bias_pm": 1.9837165800194068,
+      "spacing_vdw_gap_std_pm": 9.29703283521388
+    },
+    {
+      "cfg": [
+        1.5,
+        7,
+        0.3
+      ],
+      "split": "val",
+      "n": 64,
+      "spacing_err_pm": 11.73137946214667,
+      "spacing_matched_err_pm": 7.16834839642489,
+      "spacing_matched_std_pm": 5.9927979125564965,
+      "spacing_f1": 0.9437359339834959,
+      "spacing_in_plane_bias_pm": 0.18791527696126184,
+      "spacing_in_plane_std_pm": 8.215156554638954,
+      "spacing_out_of_plane_bias_pm": 0.03018122738547884,
+      "spacing_out_of_plane_std_pm": 9.388833364954964,
+      "spacing_vdw_gap_bias_pm": 1.9837165800194068,
+      "spacing_vdw_gap_std_pm": 9.29703283521388
+    },
+    {
+      "cfg": [
+        1.5,
+        10,
+        0.15
+      ],
+      "split": "val",
+      "n": 64,
+      "spacing_err_pm": 16.363557572984693,
+      "spacing_matched_err_pm": 6.660737642114896,
+      "spacing_matched_std_pm": 5.471401560005315,
+      "spacing_f1": 0.8739495798319328,
+      "spacing_in_plane_bias_pm": 0.2065935542975354,
+      "spacing_in_plane_std_pm": 7.85946608446706,
+      "spacing_out_of_plane_bias_pm": 0.4472974687024721,
+      "spacing_out_of_plane_std_pm": 8.355217586342281,
+      "spacing_vdw_gap_bias_pm": -0.2710558325580193,
+      "spacing_vdw_gap_std_pm": 7.613740138932678
+    },
+    {
+      "cfg": [
+        1.5,
+        10,
+        0.3
+      ],
+      "split": "val",
+      "n": 64,
+      "spacing_err_pm": 16.363557572984693,
+      "spacing_matched_err_pm": 6.660737642114896,
+      "spacing_matched_std_pm": 5.471401560005315,
+      "spacing_f1": 0.8739495798319328,
+      "spacing_in_plane_bias_pm": 0.2065935542975354,
+      "spacing_in_plane_std_pm": 7.85946608446706,
+      "spacing_out_of_plane_bias_pm": 0.4472974687024721,
+      "spacing_out_of_plane_std_pm": 8.355217586342281,
+      "spacing_vdw_gap_bias_pm": -0.2710558325580193,
+      "spacing_vdw_gap_std_pm": 7.613740138932678
+    },
+    {
+      "cfg": [
+        2.5,
+        7,
+        0.15
+      ],
+      "split": "val",
+      "n": 64,
+      "spacing_err_pm": 11.66505307961297,
+      "spacing_matched_err_pm": 5.612166723762388,
+      "spacing_matched_std_pm": 3.966444432981389,
+      "spacing_f1": 0.926829268292683,
+      "spacing_in_plane_bias_pm": 0.30752718483715,
+      "spacing_in_plane_std_pm": 5.538809836001213,
+      "spacing_out_of_plane_bias_pm": -0.09685900612568253,
+      "spacing_out_of_plane_std_pm": 6.734235249563139,
+      "spacing_vdw_gap_bias_pm": 3.8870488405235784,
+      "spacing_vdw_gap_std_pm": 8.391780255737633
+    },
+    {
+      "cfg": [
+        2.5,
+        7,
+        0.3
+      ],
+      "split": "val",
+      "n": 64,
+      "spacing_err_pm": 11.66505307961297,
+      "spacing_matched_err_pm": 5.612166723762388,
+      "spacing_matched_std_pm": 3.966444432981389,
+      "spacing_f1": 0.926829268292683,
+      "spacing_in_plane_bias_pm": 0.30752718483715,
+      "spacing_in_plane_std_pm": 5.538809836001213,
+      "spacing_out_of_plane_bias_pm": -0.09685900612568253,
+      "spacing_out_of_plane_std_pm": 6.734235249563139,
+      "spacing_vdw_gap_bias_pm": 3.8870488405235784,
+      "spacing_vdw_gap_std_pm": 8.391780255737633
+    },
+    {
+      "cfg": [
+        2.5,
+        10,
+        0.15
+      ],
+      "split": "val",
+      "n": 64,
+      "spacing_err_pm": 17.671077932385398,
+      "spacing_matched_err_pm": 4.963570941451734,
+      "spacing_matched_std_pm": 3.302113775669903,
+      "spacing_f1": 0.8357467935457178,
+      "spacing_in_plane_bias_pm": 0.18997605763452843,
+      "spacing_in_plane_std_pm": 5.17246642613947,
+      "spacing_out_of_plane_bias_pm": 0.6337523492644376,
+      "spacing_out_of_plane_std_pm": 5.281620239713566,
+      "spacing_vdw_gap_bias_pm": 1.3863889180421478,
+      "spacing_vdw_gap_std_pm": 6.568939758188394
+    },
+    {
+      "cfg": [
+        2.5,
+        10,
+        0.3
+      ],
+      "split": "val",
+      "n": 64,
+      "spacing_err_pm": 17.671077932385398,
+      "spacing_matched_err_pm": 4.963570941451734,
+      "spacing_matched_std_pm": 3.302113775669903,
+      "spacing_f1": 0.8357467935457178,
+      "spacing_in_plane_bias_pm": 0.18997605763452843,
+      "spacing_in_plane_std_pm": 5.17246642613947,
+      "spacing_out_of_plane_bias_pm": 0.6337523492644376,
+      "spacing_out_of_plane_std_pm": 5.281620239713566,
+      "spacing_vdw_gap_bias_pm": 1.3863889180421478,
+      "spacing_vdw_gap_std_pm": 6.568939758188394
+    },
+    {
+      "cfg": [
+        3.5,
+        7,
+        0.15
+      ],
+      "split": "val",
+      "n": 64,
+      "spacing_err_pm": 15.017514256224922,
+      "spacing_matched_err_pm": 5.416342897199695,
+      "spacing_matched_std_pm": 4.607435008387566,
+      "spacing_f1": 0.8793309438470729,
+      "spacing_in_plane_bias_pm": 0.770218401729722,
+      "spacing_in_plane_std_pm": 5.429010724014982,
+      "spacing_out_of_plane_bias_pm": 0.7337556489896857,
+      "spacing_out_of_plane_std_pm": 6.477671543006343,
+      "spacing_vdw_gap_bias_pm": 3.9596281803828397,
+      "spacing_vdw_gap_std_pm": 7.22054336755241
+    },
+    {
+      "cfg": [
+        3.5,
+        7,
+        0.3
+      ],
+      "split": "val",
+      "n": 64,
+      "spacing_err_pm": 15.017514256224922,
+      "spacing_matched_err_pm": 5.416342897199695,
+      "spacing_matched_std_pm": 4.607435008387566,
+      "spacing_f1": 0.8793309438470729,
+      "spacing_in_plane_bias_pm": 0.770218401729722,
+      "spacing_in_plane_std_pm": 5.429010724014982,
+      "spacing_out_of_plane_bias_pm": 0.7337556489896857,
+      "spacing_out_of_plane_std_pm": 6.477671543006343,
+      "spacing_vdw_gap_bias_pm": 3.9596281803828397,
+      "spacing_vdw_gap_std_pm": 7.22054336755241
+    },
+    {
+      "cfg": [
+        3.5,
+        10,
+        0.15
+      ],
+      "split": "val",
+      "n": 64,
+      "spacing_err_pm": 21.252117638990175,
+      "spacing_matched_err_pm": 5.107357955670559,
+      "spacing_matched_std_pm": 4.695574945620851,
+      "spacing_f1": 0.7807625649913345,
+      "spacing_in_plane_bias_pm": 0.6104371620764227,
+      "spacing_in_plane_std_pm": 5.29419671019292,
+      "spacing_out_of_plane_bias_pm": 1.2243245980284418,
+      "spacing_out_of_plane_std_pm": 5.510707310293617,
+      "spacing_vdw_gap_bias_pm": 2.504304055141603,
+      "spacing_vdw_gap_std_pm": 4.525552527419687
+    },
+    {
+      "cfg": [
+        3.5,
+        10,
+        0.3
+      ],
+      "split": "val",
+      "n": 64,
+      "spacing_err_pm": 21.252117638990175,
+      "spacing_matched_err_pm": 5.107357955670559,
+      "spacing_matched_std_pm": 4.695574945620851,
+      "spacing_f1": 0.7807625649913345,
+      "spacing_in_plane_bias_pm": 0.6104371620764227,
+      "spacing_in_plane_std_pm": 5.29419671019292,
+      "spacing_out_of_plane_bias_pm": 1.2243245980284418,
+      "spacing_out_of_plane_std_pm": 5.510707310293617,
+      "spacing_vdw_gap_bias_pm": 2.504304055141603,
+      "spacing_vdw_gap_std_pm": 4.525552527419687
+    }
+  ],
+  "test": {
+    "cfg": [
+      2.5,
+      7,
+      0.15
+    ],
+    "split": "test",
+    "n": 400,
+    "spacing_err_pm": 13.550655323687929,
+    "spacing_matched_err_pm": 6.335393180652817,
+    "spacing_matched_std_pm": 4.794731202509687,
+    "spacing_f1": 0.9099375076583752,
+    "spacing_in_plane_bias_pm": 0.05667343813879109,
+    "spacing_in_plane_std_pm": 6.488634592210054,
+    "spacing_out_of_plane_bias_pm": 0.04845456839562682,
+    "spacing_out_of_plane_std_pm": 7.786912655386563,
+    "spacing_vdw_gap_bias_pm": 4.0748566965711195,
+    "spacing_vdw_gap_std_pm": 7.595077631268557
+  }
+}

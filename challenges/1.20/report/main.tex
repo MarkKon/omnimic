@@ -1,0 +1,82 @@
+\documentclass{article}
+\usepackage[preprint,nonatbib]{neurips_2025}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,booktabs,graphicx,microtype,wrapfig}
+\usepackage[hidelinks]{hyperref}
+\usepackage[font=small,skip=3pt]{caption}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt}
+\renewcommand{\paragraph}[1]{\textbf{#1}\quad}
+\makeatletter\renewcommand{\@noticestring}{Microscopy Hackathon 3, challenge 1.20. Code and weights: \url{https://github.com/MarkKon/omnimic}.}\makeatother
+
+\title{OmniMic: Measuring Atomic Distances in In$_2$Se$_3$\\with a General Microscopy Model}
+\author{%
+  Jasper De Landsheere \qquad Leonard Galustian \qquad Konstantin Mark \\
+  Heid Lab, TU Wien, Vienna, Austria
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Challenge~1.20 asks for the positions of atomic columns in STEM images of In$_2$Se$_3$ and for the distances between them, compared with the standard tool Atomap. We use OmniMic, one 27.5-million-parameter model trained from scratch on 13 microscopy tasks. On 100 simulated test images it finds every scored column, with a mean position error of 1.5\,pm. Atomap, with the best of 12 settings we tried, reaches 6.4\,pm and an F1 of 0.910. Distances in plane, out of plane and across the van der Waals gap have almost no bias and a spread of about 1\,pm. Atomap measures the gap 4.1\,pm too wide. We did not test real images.
+\end{abstract}
+
+\section{Why picometres matter}
+In$_2$Se$_3$ is built from sheets of five atomic layers, Se--In--Se--In--Se, held together by weak van der Waals forces. In its ferroelectric $\alpha$ phase the middle Se layer sits off centre by about 36\,pm~\cite{nolan}, and this small shift gives the sheet its electric polarisation. One pixel in these images is 9.9\,pm wide, so seeing such shifts means measuring to a fraction of a pixel. This is our motivation only: we did not measure polarisation.
+
+\section{Method}
+The image, its pixel size and the question \emph{centre + atom\_column} become tokens of one transformer~\cite{vaswani}. A flow head then draws a map with one round spot per column (Figure~\ref{fig:columns}). A parabola through each peak gives its position to a fraction of a pixel. We average the maps of all eight rotations and mirror images. We then measure the distances between columns less than 460\,pm apart: within a layer, between neighbouring layers, and across the gap from one five-layer sheet to the next. The layer of each column is known from the simulation.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/columns.pdf}
+\caption{Real model output on simulated test crops, 1.27\,nm wide. The crop in (a--c) ranks in the middle of all 400 by single-pass error. (d)~The crop with the largest single-pass error. Every scored column is found, with an error of 4.4\,pm.}
+\label{fig:columns}
+\end{figure}
+
+\paragraph{Data.} The challenge provides 1,000 simulated images of crystals 10 to 50\,nm thick. We split them before cropping: 800 for training, 100 for validation and 100 for the test, which gives 400 test crops. Columns within 4~pixels of a crop edge are not scored. A column counts as found within 50\,pm of a true one.
+
+\paragraph{Baseline.} Atomap~0.4.2~\cite{atomap} got the same crops and the same scoring. We tried 12 settings on 64 validation crops (blur of 1.5, 2.5 or 3.5 pixels, smallest distance of 7 or 10 pixels, threshold of 0.15 or 0.3) and kept the one with the lowest total error. It refines each position by its centre of mass. A different tuning, or a fit of 2D Gaussians, might do better.
+
+\section{Results}
+\begin{table}[h]
+\centering\small
+\caption{400 test crops from 100 simulated images. Values in pm, mean or bias $\pm$ standard deviation. Position and distance errors count found columns only, so the methods are not scored on exactly the same pairs.}
+\label{tab:results}
+\begin{tabular}{lccc}
+\toprule
+& OmniMic & OmniMic, single pass & Atomap \\
+\midrule
+Position error & $\mathbf{1.53\pm1.04}$ & $1.69\pm1.11$ & $6.36\pm4.86$ \\
+In-plane distance & $\mathbf{-0.03\pm1.07}$ & $-0.02\pm1.33$ & $+0.08\pm6.58$ \\
+Out-of-plane distance & $\mathbf{0.00\pm0.86}$ & $0.00\pm1.15$ & $+0.06\pm7.82$ \\
+Van der Waals gap distance & $\mathbf{-0.06\pm1.10}$ & $-0.07\pm1.39$ & $+4.09\pm7.60$ \\
+\midrule
+Columns found (F1) & \textbf{1.000} & \textbf{1.000} & 0.910 \\
+Error, 50\,pm per missed or extra column & \textbf{1.53} & 1.69 & 13.54 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Bias and spread.} Random errors shrink when many distances are averaged, but a bias does not. Atomap measures the van der Waals gap 4.1\,pm too wide on average. OmniMic has almost no bias in any direction (Table~\ref{tab:results}). A single out-of-plane distance scatters by 0.9\,pm with OmniMic and by 7.8\,pm with Atomap, compared with the shift of about 36\,pm in the ferroelectric phase.
+
+\paragraph{The same weights answer other questions.} OmniMic also aligns a simulated microscope~\cite{temview} (98.8 points in challenge~3.8, public baseline 46.9), finds defects in real WSe$_2$ images~\cite{emseek} with an F1 of 0.950 without WSe$_2$ training labels, and outlines real bacteria with an IoU of 0.895.
+
+\section{Limitations}
+The model learned from images made by the same simulation as the test. Real images bring drift, scan errors, contamination and tilt, and we expect larger errors there. The model is told the pixel size and saw 7 to 14\,pm per pixel in training, so other scales need resampling. In the six test images we could check, the middle Se layer lies in the centre. Whether the model also measures a polar shift correctly is therefore open.
+
+\medskip\noindent{\small\textbf{Acknowledgements and disclosure.}\quad The In$_2$Se$_3$ images are from challenge~1.20. All code and training for this entry was written during the hackathon, from 15~December 2026. We used AI assistants for code and text.\par}
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}\setlength{\parskip}{1pt}
+\bibitem{nolan} G.~Nolan et al. Atomic and electronic structure of strongly charged domain walls in van der Waals $\alpha$-In$_2$Se$_3$. arXiv:2601.19137, 2026.
+\bibitem{vaswani} A.~Vaswani et al. Attention is all you need. arXiv:1706.03762, 2017.
+\bibitem{atomap} M.~Nord et al. Atomap: a new software tool for the automated analysis of atomic resolution images using two-dimensional Gaussian fitting. \emph{Adv.~Struct.~Chem.~Imaging}~3:9, 2017.
+\bibitem{temview} R.~dos Reis. TEM-view, an electron microscope simulator. \url{https://github.com/Advanced-EM/TEM-view}, 2026.
+\bibitem{emseek} EMSeek dataset. \url{https://huggingface.co/datasets/gary23ai/EMSeek}.
+\end{thebibliography}
+}
+\end{document}

@@ -1,0 +1,27 @@
+{
+  "task": "spacing",
+  "split": "test",
+  "items": 400,
+  "scores": {
+    "spacing/test_spacing_err_pm": 1.6933045635321085,
+    "spacing/test_spacing_matched_err_pm": 1.6933045635321085,
+    "spacing/test_spacing_matched_std_pm": 1.1131056867260893,
+    "spacing/test_spacing_f1": 1.0,
+    "spacing/test_spacing_in_plane_bias_pm": -0.02009572409894591,
+    "spacing/test_spacing_in_plane_std_pm": 1.3296297707785998,
+    "spacing/test_spacing_out_of_plane_bias_pm": 0.0035225418301880126,
+    "spacing/test_spacing_out_of_plane_std_pm": 1.1544777210394914,
+    "spacing/test_spacing_vdw_gap_bias_pm": -0.06934516694225808,
+    "spacing/test_spacing_vdw_gap_std_pm": 1.3887152737720478,
+    "spacing/test_turns_spacing_err_pm": 1.533064878325103,
+    "spacing/test_turns_spacing_matched_err_pm": 1.533064878325103,
+    "spacing/test_turns_spacing_matched_std_pm": 1.0376501513357608,
+    "spacing/test_turns_spacing_f1": 1.0,
+    "spacing/test_turns_spacing_in_plane_bias_pm": -0.02537308146543002,
+    "spacing/test_turns_spacing_in_plane_std_pm": 1.0700779443871744,
+    "spacing/test_turns_spacing_out_of_plane_bias_pm": 0.002309261111985901,
+    "spacing/test_turns_spacing_out_of_plane_std_pm": 0.8625951880032364,
+    "spacing/test_turns_spacing_vdw_gap_bias_pm": -0.061687635994103054,
+    "spacing/test_turns_spacing_vdw_gap_std_pm": 1.1038620410274202
+  }
+}
